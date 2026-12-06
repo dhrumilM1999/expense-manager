@@ -8,13 +8,15 @@ interface AmountInputProps {
   onChange: (value: number) => void;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Allow negative values (sign = expense/income in the transaction form). */
+  allowNegative?: boolean;
 }
 
 /**
  * Amount field with a built-in mini calculator: type an expression like
  * "120+50" and it evaluates live, plus quick +/-10/100/1000 stepper chips.
  */
-export default function AmountInput({ value, onChange, placeholder = '0.00', autoFocus }: AmountInputProps) {
+export default function AmountInput({ value, onChange, placeholder = '0.00', autoFocus, allowNegative = false }: AmountInputProps) {
   const [text, setText] = useState(value === undefined || value === '' ? '' : String(value));
   const [focused, setFocused] = useState(false);
 
@@ -28,12 +30,13 @@ export default function AmountInput({ value, onChange, placeholder = '0.00', aut
   const commit = (newText: string) => {
     setText(newText);
     const r = evalExpr(newText);
-    if (r !== null && r >= 0) onChange(r);
+    if (r !== null && (allowNegative || r >= 0)) onChange(r);
   };
 
   const adjust = (delta: number) => {
     const current = evalExpr(text) ?? 0;
-    const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+    const rounded = Math.round((current + delta) * 100) / 100;
+    const next = allowNegative ? rounded : Math.max(0, rounded);
     commit(String(next));
   };
 

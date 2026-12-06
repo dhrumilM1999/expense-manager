@@ -18,6 +18,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  /** Swap in a fresh token (e.g. after changing the password). */
+  setToken: (token: string) => void;
   hydrate: () => void;
 }
 
@@ -63,6 +65,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ loading: false, error: apiErrorMessage(err, 'Could not create account.') });
       throw err;
     }
+  },
+
+  setToken: (token) => {
+    sessionStorage.setItem('em_token', token);
+    set({ token });
   },
 
   logout: () => {

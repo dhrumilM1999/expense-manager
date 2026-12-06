@@ -60,11 +60,11 @@ export default function Budgets() {
   const expenseCategories = categories.filter((c) => c.type === 'expense');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2.5 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Budgets</h1>
-          <p className="text-sm text-muted">Set monthly limits overall, per category, or per expense group.</p>
+          <h1 className="font-display text-xl sm:text-2xl font-semibold">Budgets</h1>
+          <p className="text-xs sm:text-sm text-muted">Set monthly limits overall, per category, or per expense group.</p>
         </div>
         <div className="flex items-center gap-2">
           <select className="input w-auto" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
@@ -77,7 +77,7 @@ export default function Budgets() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 gap-2 sm:gap-4">
         {loading ? (
           <p className="text-sm text-muted col-span-full text-center py-10">Loading…</p>
         ) : budgets.length === 0 ? (

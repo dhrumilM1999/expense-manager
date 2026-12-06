@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useState } from 'react';
 import { apiErrorMessage } from '@/lib/api';
@@ -15,6 +15,7 @@ type FormData = z.infer<typeof schema>;
 export default function Login() {
   const { login } = useAuthStore();
   const navigate = useNavigate();
+  const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const [serverError, setServerError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({ resolver: zodResolver(schema) });
 
@@ -38,6 +39,7 @@ export default function Login() {
         <div className="card">
           <h1 className="font-display text-xl font-semibold mb-1">Welcome back</h1>
           <p className="text-sm text-muted mb-6">Log in to manage your money.</p>
+          {notice && <p className="text-sm text-income bg-income/10 rounded-lg px-3 py-2 mb-4">{notice}</p>}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label className="label">Email</label>
@@ -45,7 +47,10 @@ export default function Login() {
               {errors.email && <p className="text-xs text-expense mt-1">{errors.email.message}</p>}
             </div>
             <div>
-              <label className="label">Password</label>
+              <div className="flex items-center justify-between">
+                <label className="label">Password</label>
+                <Link to="/forgot-password" className="text-xs text-brand font-medium hover:underline mb-1">Forgot password?</Link>
+              </div>
               <input className="input" type="password" placeholder="••••••••" {...register('password')} />
               {errors.password && <p className="text-xs text-expense mt-1">{errors.password.message}</p>}
             </div>

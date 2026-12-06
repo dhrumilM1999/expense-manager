@@ -44,7 +44,8 @@ export default function SwipeToReveal({
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <div className="absolute inset-y-0 right-0 flex" style={{ width: maxOffset }}>
+      {/* Hidden until a swipe starts, so no sliver of the buttons shows at the row's edge. */}
+      <div className="absolute inset-y-0 right-0 flex" style={{ width: maxOffset, visibility: offset === 0 ? 'hidden' : 'visible' }}>
         {actions.map((a, i) => (
           <button
             key={i}
@@ -57,7 +58,7 @@ export default function SwipeToReveal({
         ))}
       </div>
       <div
-        className="relative bg-surface"
+        className="relative h-full bg-surface"
         style={{
           transform: `translateX(${offset}px)`,
           transition: dragging.current ? 'none' : 'transform 200ms ease-out',

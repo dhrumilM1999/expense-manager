@@ -1,10 +1,11 @@
 import { useForm } from 'react-hook-form';
+import AccountOptions from '@/components/ui/AccountOptions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { api, apiErrorMessage } from '@/lib/api';
-import { todayInputValue, formatMoney, formatDateTime } from '@/lib/format';
+import { todayInputValue, formatMoney, formatDate } from '@/lib/format';
 import { ArrowLeftRight } from 'lucide-react';
 import { Transaction } from '@/types';
 import AmountInput from '@/components/ui/AmountInput';
@@ -53,10 +54,10 @@ export default function Transfer() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-2.5 sm:space-y-6 max-w-2xl">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Transfer Money</h1>
-        <p className="text-sm text-muted">Move funds between your own accounts — no impact on income or expense totals.</p>
+        <h1 className="font-display text-xl sm:text-2xl font-semibold">Transfer Money</h1>
+        <p className="text-xs sm:text-sm text-muted">Move funds between your own accounts — no impact on income or expense totals.</p>
       </div>
 
       <div className="card">
@@ -67,12 +68,12 @@ export default function Transfer() {
             {errors.amount && <p className="text-xs text-expense mt-1">{errors.amount.message}</p>}
           </div>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-3 items-end">
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3 items-end">
             <div>
               <label className="label">From</label>
               <select className="input" {...register('account_id')}>
                 <option value="">Select…</option>
-                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} · {formatMoney(a.current_balance)}</option>)}
+                <AccountOptions accounts={accounts} showBalance />
               </select>
             </div>
             <ArrowLeftRight className="mb-2 text-muted" size={18} />
@@ -80,7 +81,7 @@ export default function Transfer() {
               <label className="label">To</label>
               <select className="input" {...register('to_account_id')}>
                 <option value="">Select…</option>
-                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} · {formatMoney(a.current_balance)}</option>)}
+                <AccountOptions accounts={accounts} showBalance />
               </select>
             </div>
           </div>
@@ -118,7 +119,7 @@ export default function Transfer() {
               <div key={t.id} className="flex items-center justify-between py-2.5 text-sm">
                 <div>
                   <p className="font-medium">{t.account_name} → {t.to_account_name}</p>
-                  <p className="text-xs text-muted">{formatDateTime(t.txn_date)}{t.description ? ` · ${t.description}` : ''}</p>
+                  <p className="text-xs text-muted">{formatDate(t.txn_date)}{t.description ? ` · ${t.description}` : ''}</p>
                 </div>
                 <span className="amount amount-transfer">{formatMoney(t.amount)}</span>
               </div>

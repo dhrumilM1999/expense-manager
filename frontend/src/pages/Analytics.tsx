@@ -5,12 +5,14 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar, PieChart, Pie, Cell,
 } from 'recharts';
+import { useFeatures } from '@/store/featureStore';
 
 const GRID = { stroke: '#E7E5E0' };
 const AXIS = { fontSize: 12, fill: '#6B7280' };
 
 export default function Analytics() {
   const year = new Date().getFullYear();
+  const features = useFeatures();
   const [trend, setTrend] = useState<any[]>([]);
   const [byCategory, setByCategory] = useState<any[]>([]);
   const [byGroup, setByGroup] = useState<any[]>([]);
@@ -32,13 +34,13 @@ export default function Analytics() {
   const maxHeat = Math.max(1, ...heatmap.map((h) => Number(h.total)));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2.5 sm:space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Analytics</h1>
-        <p className="text-sm text-muted">Deeper patterns in how money moves for you.</p>
+        <h1 className="font-display text-xl sm:text-2xl font-semibold">Analytics</h1>
+        <p className="text-xs sm:text-sm text-muted">Deeper patterns in how money moves for you.</p>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-2 sm:gap-6">
         <div className="card">
           <h3 className="font-medium mb-4">Monthly Trend & Cash Flow (12 months)</h3>
           <ResponsiveContainer width="100%" height={260}>
@@ -55,7 +57,7 @@ export default function Analytics() {
           </ResponsiveContainer>
         </div>
 
-        <div className="card">
+        {features.categories && <div className="card">
           <h3 className="font-medium mb-4">Expense by Category ({year})</h3>
           {byCategory.length === 0 ? <EmptyState /> : (
             <ResponsiveContainer width="100%" height={260}>
@@ -67,9 +69,9 @@ export default function Analytics() {
               </PieChart>
             </ResponsiveContainer>
           )}
-        </div>
+        </div>}
 
-        <div className="card">
+        {features.groups && <div className="card">
           <h3 className="font-medium mb-4">Expense by Group ({year})</h3>
           {byGroup.length === 0 ? <EmptyState /> : (
             <ResponsiveContainer width="100%" height={240}>
@@ -84,9 +86,9 @@ export default function Analytics() {
               </BarChart>
             </ResponsiveContainer>
           )}
-        </div>
+        </div>}
 
-        <div className="card">
+        {features.budgets && <div className="card">
           <h3 className="font-medium mb-4">Budget vs Actual (this month)</h3>
           {budgetVsActual.length === 0 ? <EmptyState text="Set category budgets to see this comparison." /> : (
             <ResponsiveContainer width="100%" height={240}>
@@ -101,7 +103,7 @@ export default function Analytics() {
               </BarChart>
             </ResponsiveContainer>
           )}
-        </div>
+        </div>}
 
         <div className="card lg:col-span-2">
           <h3 className="font-medium mb-4">Year-over-Year Expense Comparison</h3>
@@ -143,7 +145,7 @@ export default function Analytics() {
                 <div key={i} className="flex items-center justify-between py-2.5 text-sm">
                   <div>
                     <p className="font-medium">{h.description || h.category || 'Expense'}</p>
-                    <p className="text-xs text-muted">{formatDate(h.txn_date)} · {h.category}{h.expense_group ? ` · ${h.expense_group}` : ''}</p>
+                    <p className="text-xs text-muted">{formatDate(h.txn_date)}{features.categories && h.category ? ` · ${h.category}` : ''}{features.groups && h.expense_group ? ` · ${h.expense_group}` : ''}</p>
                   </div>
                   <span className="amount amount-expense">{formatMoney(h.amount)}</span>
                 </div>

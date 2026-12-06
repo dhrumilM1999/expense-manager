@@ -15,7 +15,7 @@ switch ($action) {
     case 'monthly_trend': // last 12 months income/expense/net
     case 'cash_flow': {
         $stmt = $db->prepare("SELECT DATE_FORMAT(txn_date,'%Y-%m') ym, type, SUM(amount) total
-                              FROM transactions WHERE user_id = ? AND type IN ('income','expense')
+                              FROM transactions WHERE user_id = ? AND type IN ('income','expense') AND account_id NOT IN (SELECT id FROM accounts WHERE exclude_from_totals = 1)
                               AND txn_date >= DATE_SUB(CURDATE(), INTERVAL 11 MONTH)
                               GROUP BY ym, type ORDER BY ym ASC");
         $stmt->execute([$userId]);
@@ -94,7 +94,7 @@ switch ($action) {
     case 'year_over_year': {
         $prevYear = $year - 1;
         $stmt = $db->prepare("SELECT YEAR(txn_date) yr, MONTH(txn_date) mo, type, SUM(amount) total
-                              FROM transactions WHERE user_id = ? AND YEAR(txn_date) IN (?, ?) AND type IN ('income','expense')
+                              FROM transactions WHERE user_id = ? AND YEAR(txn_date) IN (?, ?) AND type IN ('income','expense') AND account_id NOT IN (SELECT id FROM accounts WHERE exclude_from_totals = 1)
                               GROUP BY yr, mo, type");
         $stmt->execute([$userId, $year, $prevYear]);
         $raw = $stmt->fetchAll();

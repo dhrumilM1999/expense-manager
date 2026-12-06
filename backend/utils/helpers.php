@@ -64,6 +64,18 @@ function requireAuth(): int
     if (!$payload || empty($payload['uid'])) {
         sendError('Unauthorized: invalid or expired token', 401);
     }
+    // A password change/reset logs out every session that logged in before it.
+    try {
+        $stmt = getDb()->prepare('SELECT password_changed_at FROM users WHERE id = ?');
+        $stmt->execute([(int)$payload['uid']]);
+        $row = $stmt->fetch();
+        if (!$row) sendError('Unauthorized: account not found', 401);
+        if (!empty($row['password_changed_at']) && strtotime($row['password_changed_at'] . ' UTC') > (int)($payload['iat'] ?? 0)) {
+            sendError('Your password was changed. Please log in again.', 401);
+        }
+    } catch (PDOException $e) {
+        // Column not migrated yet (004_password_reset.sql) — skip the check rather than lock everyone out.
+    }
     return (int) $payload['uid'];
 }
 

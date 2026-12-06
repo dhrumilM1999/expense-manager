@@ -3,13 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { DashboardData } from '@/types';
 import { formatMoney, formatDate } from '@/lib/format';
-import { Wallet, TrendingUp, TrendingDown, PiggyBank, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight } from 'lucide-react';
+import { TrendingUp, TrendingDown, PiggyBank, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
 import QuickBills from '@/components/ui/QuickBills';
 import { QUICK_BILLS, QuickBillDef } from '@/lib/quickBills';
+import { useFeatures } from '@/store/featureStore';
+import { useBillStore } from '@/store/billStore';
+import { billStatus, dueLabel, formatDue, isPending } from '@/lib/bills';
+import { BellRing, ChevronRight } from 'lucide-react';
+import SummaryTable from '@/components/ui/SummaryTable';
+import clsx from 'clsx';
+import { groupAccounts, subName } from '@/lib/accountGroups';
+import WalletTopup, { topupLabel } from '@/components/forms/WalletTopup';
+import { Landmark, Zap } from 'lucide-react';
 
 const TYPE_ICON = { income: ArrowUpCircle, expense: ArrowDownCircle, transfer: ArrowLeftRight };
 const TYPE_CLASS = { income: 'amount-income', expense: 'amount-expense', transfer: 'amount-transfer' };
@@ -18,8 +27,13 @@ const TYPE_TEXT = { income: 'text-income', expense: 'text-expense', transfer: 't
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const features = useFeatures();
+  const bills = useBillStore((s) => s.bills);
+  const pendingBills = bills.filter((b) => isPending(b));
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [topupOpen, setTopupOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const handleQuickBill = (bill: QuickBillDef) => {
     navigate('/transactions', { state: { openAdd: 'expense', billKey: bill.key } });
@@ -33,11 +47,12 @@ export default function Dashboard() {
         spending_by_group: res.data.spending_by_group ?? [],
         income_vs_expense_trend: res.data.income_vs_expense_trend ?? [],
         recent_transactions: res.data.recent_transactions ?? [],
-        upcoming_bills: res.data.upcoming_bills ?? [],
+        account_summary: res.data.account_summary ?? [],
+        month_summary: res.data.month_summary ?? [],
       }))
       .catch(() => setData(null))
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadKey]);
 
   if (loading) return <SkeletonDashboard />;
   if (!data) return <p className="text-muted">Could not load dashboard data.</p>;
@@ -45,14 +60,147 @@ export default function Dashboard() {
   const budgetPct = data.overall_budget ? Math.min(100, (data.total_expense / data.overall_budget) * 100) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2.5 sm:space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted">Here's where your money stands this month.</p>
+        <h1 className="font-display text-xl sm:text-2xl font-semibold">Dashboard</h1>
+        <p className="text-xs sm:text-sm text-muted">Here's where your money stands — account by account.</p>
       </div>
 
-      {/* Quick add */}
-      <div className="space-y-3">
+      {/* Account balances — the most important numbers, first */}
+      <div className="space-y-2 sm:space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Account balance</h2>
+          <button onClick={() => setTopupOpen(true)} className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+            <Zap size={13} /> Load {topupLabel()} to UPI Lite
+          </button>
+        </div>
+        <WalletTopup open={topupOpen} onClose={() => setTopupOpen(false)} onDone={() => setReloadKey((k) => k + 1)} />
+        <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-row-dense gap-2 sm:gap-3">
+          {groupAccounts(data.account_summary).map((e) => {
+            if (e.kind === 'single') {
+              const a = e.account;
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => navigate('/ledger', { state: { accountId: a.id } })}
+                  className="card min-w-0 text-left hover:shadow-soft transition-shadow group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 text-sm font-medium truncate">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: a.color }} />
+                      {a.name}
+                    </span>
+                    <ChevronRight size={16} className="text-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <p className={clsx('amount text-lg sm:text-xl xl:text-2xl font-semibold mt-1.5 sm:mt-2 whitespace-nowrap', a.balance < 0 ? 'text-expense' : 'text-income')}>
+                    {formatMoney(a.balance)}
+                  </p>
+                  <p className="text-[11px] mt-1 amount flex flex-wrap gap-x-2">
+                    <span className="text-income whitespace-nowrap">In {formatMoney(a.inflow)}</span>
+                    <span className="text-expense whitespace-nowrap">Out {formatMoney(a.expense)}</span>
+                  </p>
+                  {a.last_txn && <p className="text-[11px] text-muted mt-1">Last entry {formatDate(a.last_txn)}</p>}
+                </button>
+              );
+            }
+            // One real bank account split into sub-accounts: bank total on top, pockets below.
+            const total = e.accounts.reduce((sum, a) => sum + a.balance, 0);
+            return (
+              <div key={`g:${e.name}`} className="card min-w-0 col-span-2 !p-0 overflow-hidden">
+                <button
+                  onClick={() => navigate('/ledger', { state: { group: e.name } })}
+                  className="w-full flex items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-5 sm:pt-4 text-left hover:bg-ink/[0.02]"
+                >
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-sm font-medium"><Landmark size={15} className="text-muted" /> {e.name} bank</span>
+                    <span className="text-[11px] text-muted">{e.accounts.length} sub-accounts · total</span>
+                  </span>
+                  <span className={clsx('amount text-lg sm:text-xl xl:text-2xl font-semibold whitespace-nowrap', total < 0 ? 'text-expense' : 'text-income')}>
+                    {formatMoney(total)}
+                  </span>
+                </button>
+                <div className="divide-y divide-line border-t border-line">
+                  {e.accounts.map((a) => (
+                    <button
+                      key={a.id}
+                      onClick={() => navigate('/ledger', { state: { accountId: a.id } })}
+                      className="w-full flex items-center gap-2 px-3 py-1.5 sm:px-5 text-left text-sm hover:bg-ink/[0.02]"
+                    >
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: a.color }} />
+                      <span className="flex-1 min-w-0 truncate">{subName(a)}</span>
+                      <span className={clsx('amount whitespace-nowrap', a.balance < 0 ? 'text-expense' : a.balance > 0 ? 'text-income' : 'text-muted')}>
+                        {formatMoney(a.balance)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          <div className="card bg-brand/5 border-brand/20">
+            <p className="text-sm font-medium">Total in hand</p>
+            <p className={clsx('amount text-xl xl:text-2xl font-semibold mt-2 whitespace-nowrap', data.current_balance < 0 ? 'text-expense' : 'text-brand')}>
+              {formatMoney(data.current_balance)}
+            </p>
+            <p className="text-xs text-muted mt-1">Across {data.account_summary.length} account{data.account_summary.length === 1 ? '' : 's'}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Sheet-style summaries (all time), same as the sheet's side tables */}
+      <div className="grid xl:grid-cols-2 gap-2 sm:gap-6">
+        <SummaryTable
+          title="Account"
+          rows={data.account_summary.map((a) => [a.name, { inflow: a.inflow, expense: -a.expense }])}
+          balance={(name) => data.account_summary.find((a) => a.name === name)?.balance ?? 0}
+          onPick={(name) => {
+            const a = data.account_summary.find((x) => x.name === name);
+            if (a) navigate('/ledger', { state: { accountId: a.id } });
+          }}
+        />
+        <SummaryTable
+          title="Month"
+          rows={data.month_summary.map((m) => [m.month, { inflow: m.inflow, expense: -m.expense }])}
+          label={(ym) => new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }).toUpperCase()}
+          onPick={(ym) => navigate('/ledger', { state: { month: ym } })}
+        />
+      </div>
+
+      {/* Upcoming bills */}
+      <div className="card">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-medium flex items-center gap-2">
+            <BellRing size={17} /> Upcoming Bills
+            {pendingBills.length > 0 && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-expense/10 text-expense">{pendingBills.length} pending</span>
+            )}
+          </h3>
+          <button onClick={() => navigate('/bills')} className="text-sm text-brand hover:underline">Manage</button>
+        </div>
+        {bills.length === 0 ? (
+          <EmptyHint text="Add your light bill, EMI, rent… to get reminded before they're due." />
+        ) : (
+          <div className="divide-y divide-line">
+            {bills.slice(0, 5).map((b) => {
+              const s = billStatus(b);
+              return (
+                <div key={b.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{b.name}</p>
+                    <p className="text-xs text-muted">{formatDue(b.next_due_date)}{b.account_name ? ` · ${b.account_name}` : ''}</p>
+                  </div>
+                  <span className={`text-xs whitespace-nowrap ${s === 'upcoming' ? 'text-muted' : s === 'soon' ? 'text-amber-600' : 'text-expense font-medium'}`}>{dueLabel(b)}</span>
+                  <span className="amount amount-expense w-24 text-right">{formatMoney(b.amount)}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted pt-2">This month</h2>
+      {/* Quick add (category shortcuts) */}
+      {features.categories && <div className="space-y-3">
         <div>
           <p className="text-xs font-medium text-muted mb-2">Daily</p>
           <QuickBills bills={QUICK_BILLS.filter((b) => b.group === 'daily')} onSelect={handleQuickBill} />
@@ -61,18 +209,17 @@ export default function Dashboard() {
           <p className="text-xs font-medium text-muted mb-2">Bill Pay</p>
           <QuickBills bills={QUICK_BILLS.filter((b) => b.group === 'bill')} onSelect={handleQuickBill} />
         </div>
-      </div>
+      </div>}
 
       {/* Top stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={Wallet} label="Current Balance" value={data.current_balance} accent="text-brand" />
-        <StatCard icon={TrendingUp} label="Total Income" value={data.total_income} accent="text-income" />
-        <StatCard icon={TrendingDown} label="Total Expense" value={data.total_expense} accent="text-expense" />
-        <StatCard icon={PiggyBank} label="Savings" value={data.savings} accent={data.savings >= 0 ? 'text-income' : 'text-expense'} />
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <StatCard icon={TrendingUp} label="Income" value={data.total_income} accent="text-income" />
+        <StatCard icon={TrendingDown} label="Expense" value={data.total_expense} accent="text-expense" />
+        <StatCard icon={PiggyBank} label="Saved" value={data.savings} accent={data.savings >= 0 ? 'text-income' : 'text-expense'} />
       </div>
 
       {/* Budget progress */}
-      {data.overall_budget !== null && (
+      {features.budgets && data.overall_budget !== null && (
         <div className="card">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-medium">Monthly Budget Progress</h3>
@@ -89,9 +236,9 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid lg:grid-cols-3 gap-2 sm:gap-6">
         {/* Income vs Expense trend */}
-        <div className="card lg:col-span-2">
+        <div className={features.categories ? 'card lg:col-span-2' : 'card lg:col-span-3'}>
           <h3 className="font-medium mb-4">Income vs Expense (6 months)</h3>
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={data.income_vs_expense_trend}>
@@ -116,7 +263,7 @@ export default function Dashboard() {
         </div>
 
         {/* Top categories */}
-        <div className="card">
+        {features.categories && <div className="card">
           <h3 className="font-medium mb-4">Top Categories</h3>
           {data.top_categories.length === 0 ? (
             <EmptyHint text="No expenses logged yet this month." />
@@ -138,12 +285,12 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className={features.groups ? 'grid lg:grid-cols-2 gap-6' : 'grid gap-6'}>
         {/* Spending by group */}
-        <div className="card">
+        {features.groups && <div className="card">
           <h3 className="font-medium mb-4">Spending by Expense Group</h3>
           {data.spending_by_group.length === 0 ? (
             <EmptyHint text="Assign a group to your expenses to see this breakdown." />
@@ -160,7 +307,7 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           )}
-        </div>
+        </div>}
 
         {/* Recent transactions */}
         <div className="card">
@@ -191,23 +338,18 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Upcoming bills placeholder */}
-      <div className="card">
-        <h3 className="font-medium mb-1">Upcoming Bills</h3>
-        <p className="text-sm text-muted">Recurring bills & reminders are coming in a future update — track EMIs and subscriptions manually via Categories for now.</p>
-      </div>
     </div>
   );
 }
 
 function StatCard({ icon: Icon, label, value, accent }: { icon: any; label: string; value: number; accent: string }) {
   return (
-    <div className="card">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-sm text-muted">{label}</span>
-        <Icon size={18} className={accent} />
+    <div className="card min-w-0 px-2 py-2.5 sm:p-5">
+      <div className="flex items-center justify-between mb-1 sm:mb-3">
+        <span className="text-[11px] sm:text-sm text-muted">{label}</span>
+        <Icon size={16} className={`${accent} hidden sm:block`} />
       </div>
-      <p className={`amount text-xl font-semibold ${accent}`}>{formatMoney(value)}</p>
+      <p className={`amount text-[13px] sm:text-xl font-semibold whitespace-nowrap truncate ${accent}`} title={formatMoney(value)}>{formatMoney(value)}</p>
     </div>
   );
 }
@@ -218,9 +360,9 @@ function EmptyHint({ text }: { text: string }) {
 
 function SkeletonDashboard() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-2.5 sm:space-y-6 animate-pulse">
       <div className="h-8 w-48 bg-ink/10 rounded-lg" />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         {[...Array(4)].map((_, i) => <div key={i} className="h-28 bg-ink/5 rounded-2xl" />)}
       </div>
       <div className="h-72 bg-ink/5 rounded-2xl" />

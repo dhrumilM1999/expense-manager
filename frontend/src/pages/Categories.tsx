@@ -42,11 +42,11 @@ export default function Categories() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2.5 sm:space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Categories</h1>
-          <p className="text-sm text-muted">Keep income and expenses classified for cleaner reports.</p>
+          <h1 className="font-display text-xl sm:text-2xl font-semibold">Categories</h1>
+          <p className="text-xs sm:text-sm text-muted">Keep income and expenses classified for cleaner reports.</p>
         </div>
         <button onClick={openAdd} className="btn-primary"><Plus size={16} /> New Category</button>
       </div>
@@ -60,7 +60,7 @@ export default function Categories() {
         ))}
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
         {list.map((c) => (
           <SwipeToReveal
             key={c.id}

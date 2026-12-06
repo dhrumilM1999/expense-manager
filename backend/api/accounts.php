@@ -19,8 +19,8 @@ if (methodIs('POST')) {
     $opening = (float)($b['opening_balance'] ?? 0);
     if (!$name) sendError('Account name is required.', 422);
 
-    $stmt = $db->prepare('INSERT INTO accounts (user_id, name, type, opening_balance, current_balance, color) VALUES (?,?,?,?,?,?)');
-    $stmt->execute([$userId, $name, $type, $opening, $opening, cleanStr($b['color'] ?? '#3B5BA9', 20)]);
+    $stmt = $db->prepare('INSERT INTO accounts (user_id, name, type, bank_group, exclude_from_totals, opening_balance, current_balance, color) VALUES (?,?,?,?,?,?,?,?)');
+    $stmt->execute([$userId, $name, $type, cleanStr($b['bank_group'] ?? null, 60) ?: null, (int)!empty($b['exclude_from_totals']), $opening, $opening, cleanStr($b['color'] ?? '#3B5BA9', 20)]);
     sendSuccess(['id' => (int)$db->lastInsertId()], 201);
 }
 
@@ -40,6 +40,9 @@ if (methodIs('PUT')) {
     if (isset($b['type']) && in_array($b['type'], ['cash','bank','credit_card','wallet','upi','other'], true)) {
         $fields[] = 'type = ?'; $params[] = $b['type'];
     }
+    // Empty string / null takes the account out of its bank group.
+    if (array_key_exists('bank_group', $b)) { $fields[] = 'bank_group = ?'; $params[] = cleanStr($b['bank_group'], 60) ?: null; }
+    if (array_key_exists('exclude_from_totals', $b)) { $fields[] = 'exclude_from_totals = ?'; $params[] = (int)!empty($b['exclude_from_totals']); }
     if (isset($b['is_archived'])) { $fields[] = 'is_archived = ?'; $params[] = (int)!!$b['is_archived']; }
     if (!$fields) sendError('Nothing to update.', 422);
 

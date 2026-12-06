@@ -13,6 +13,10 @@ export interface Account {
   id: number;
   name: string;
   type: AccountType;
+  /** Accounts sharing a bank_group are sub-accounts (pockets) of one real bank account. */
+  bank_group: string | null;
+  /** 1 = entries stay out of income / expense totals (e.g. a Bonus pocket); balance still counts. */
+  exclude_from_totals: number;
   opening_balance: string | number;
   current_balance: string | number;
   color: string;
@@ -57,6 +61,9 @@ export interface Transaction {
   to_account_name?: string;
 }
 
+/** Totals for everything matching the current filters (GET /transactions.php). */
+export interface TxnSummary { income: number; expense: number; transfer_in: number; transfer_out: number }
+
 export interface Budget {
   id: number;
   category_id: number | null;
@@ -80,5 +87,25 @@ export interface DashboardData {
   top_categories: { name: string; color: string; total: number }[];
   spending_by_group: { name: string; color: string; total: number }[];
   income_vs_expense_trend: { month: string; income: number; expense: number }[];
-  upcoming_bills: unknown[];
+  account_summary: { id: number; name: string; type: string; bank_group: string | null; color: string; inflow: number; expense: number; balance: number; last_txn: string | null }[];
+  month_summary: { month: string; inflow: number; expense: number }[];
+}
+
+export type BillFrequency = 'once' | 'monthly' | 'quarterly' | 'yearly';
+
+export interface Bill {
+  id: number;
+  name: string;
+  amount: string | number;
+  account_id: number | null;
+  category_id: number | null;
+  frequency: BillFrequency;
+  due_day: number;
+  next_due_date: string; // YYYY-MM-DD
+  remind_days_before: number;
+  notes: string | null;
+  is_active: number;
+  last_paid_date: string | null;
+  account_name?: string | null;
+  category_name?: string | null;
 }

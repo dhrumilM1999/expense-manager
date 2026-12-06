@@ -17,7 +17,7 @@ $currentBalance = (float) $stmt->fetch()['bal'];
 
 // --- Total income / expense this period ---
 $stmt = $db->prepare("SELECT type, COALESCE(SUM(amount),0) total FROM transactions
-                      WHERE user_id = ? AND YEAR(txn_date) = ? AND MONTH(txn_date) = ? AND type IN ('income','expense')
+                      WHERE user_id = ? AND YEAR(txn_date) = ? AND MONTH(txn_date) = ? AND type IN ('income','expense') AND account_id NOT IN (SELECT id FROM accounts WHERE exclude_from_totals = 1)
                       GROUP BY type");
 $stmt->execute([$userId, $year, $month]);
 $totals = ['income' => 0.0, 'expense' => 0.0];
@@ -59,7 +59,7 @@ $byGroup = $stmt->fetchAll();
 // --- Income vs Expense, last 6 months ---
 $stmt = $db->prepare("SELECT DATE_FORMAT(txn_date, '%Y-%m') ym, type, SUM(amount) total
                       FROM transactions
-                      WHERE user_id = ? AND type IN ('income','expense') AND txn_date >= DATE_SUB(?, INTERVAL 5 MONTH)
+                      WHERE user_id = ? AND type IN ('income','expense') AND account_id NOT IN (SELECT id FROM accounts WHERE exclude_from_totals = 1) AND txn_date >= DATE_SUB(?, INTERVAL 5 MONTH)
                       GROUP BY ym, type ORDER BY ym ASC");
 $refDate = sprintf('%04d-%02d-01', $year, $month);
 $stmt->execute([$userId, $refDate]);
@@ -75,6 +75,31 @@ foreach ($trendRaw as $r) {
     if (isset($trend[$r['ym']])) $trend[$r['ym']][$r['type']] = (float) $r['total'];
 }
 
+// --- Sheet-style summaries: per account and per month (all time, transfers excluded) ---
+$stmt = $db->prepare("SELECT a.id, a.name, a.type, a.bank_group, a.color, a.current_balance AS balance,
+                             COALESCE(SUM(CASE WHEN t.type = 'income' THEN t.amount END), 0) AS inflow,
+                             COALESCE(SUM(CASE WHEN t.type = 'expense' THEN t.amount END), 0) AS expense,
+                             MAX(t.txn_date) AS last_txn
+                      FROM accounts a
+                      LEFT JOIN transactions t ON t.account_id = a.id AND t.user_id = a.user_id
+                      WHERE a.user_id = ? AND a.is_archived = 0
+                      GROUP BY a.id ORDER BY a.id");
+$stmt->execute([$userId]);
+$accountSummary = array_map(fn($r) => [
+    'id' => (int)$r['id'], 'name' => $r['name'], 'type' => $r['type'], 'bank_group' => $r['bank_group'], 'color' => $r['color'],
+    'inflow' => (float)$r['inflow'], 'expense' => (float)$r['expense'], 'balance' => (float)$r['balance'],
+    'last_txn' => $r['last_txn'],
+], $stmt->fetchAll());
+
+$stmt = $db->prepare("SELECT DATE_FORMAT(txn_date, '%Y-%m') ym,
+                             SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) AS inflow,
+                             SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END) AS expense
+                      FROM transactions
+                      WHERE user_id = ? AND type IN ('income','expense') AND account_id NOT IN (SELECT id FROM accounts WHERE exclude_from_totals = 1)
+                      GROUP BY ym ORDER BY ym ASC");
+$stmt->execute([$userId]);
+$monthSummary = array_map(fn($r) => ['month' => $r['ym'], 'inflow' => (float)$r['inflow'], 'expense' => (float)$r['expense']], $stmt->fetchAll());
+
 sendSuccess([
     'current_balance' => $currentBalance,
     'total_income' => $totals['income'],
@@ -85,5 +110,6 @@ sendSuccess([
     'top_categories' => $topCategories,
     'spending_by_group' => $byGroup,
     'income_vs_expense_trend' => array_values($trend),
-    'upcoming_bills' => [], // reserved for the future Recurring/Bill-reminder feature
+    'account_summary' => $accountSummary,
+    'month_summary' => $monthSummary,
 ]);

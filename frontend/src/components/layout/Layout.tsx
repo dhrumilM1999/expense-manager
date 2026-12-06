@@ -2,22 +2,26 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ArrowLeftRight, FolderKanban, Plus,
   Tags, Wallet, PiggyBank, FileBarChart, BarChart3, Settings, LogOut, Receipt, Menu,
-  Sun, Moon, Calculator,
+  Sun, Moon, Calculator, Sheet, BellRing,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import MiniCalculator from '@/components/ui/MiniCalculator';
+import { useFeatures, Feature } from '@/store/featureStore';
+import { useBillStore, usePendingBills, notifyPendingBills } from '@/store/billStore';
 
-const NAV = [
+const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; feature?: Feature }[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/ledger', label: 'Ledger (Sheet)', icon: Sheet },
+  { to: '/bills', label: 'Upcoming Bills', icon: BellRing },
   { to: '/transactions', label: 'Transactions', icon: Receipt },
   { to: '/transfer', label: 'Transfer', icon: ArrowLeftRight },
-  { to: '/groups', label: 'Expense Groups', icon: FolderKanban },
-  { to: '/categories', label: 'Categories', icon: Tags },
+  { to: '/groups', label: 'Expense Groups', icon: FolderKanban, feature: 'groups' },
+  { to: '/categories', label: 'Categories', icon: Tags, feature: 'categories' },
   { to: '/accounts', label: 'Accounts', icon: Wallet },
-  { to: '/budgets', label: 'Budgets', icon: PiggyBank },
+  { to: '/budgets', label: 'Budgets', icon: PiggyBank, feature: 'budgets' },
   { to: '/reports', label: 'Reports', icon: FileBarChart },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -34,9 +38,25 @@ export default function Layout() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
+  const features = useFeatures();
+  const pendingCount = usePendingBills().length;
+
+  // Check bills on load, every 30 minutes, and whenever the tab comes back into view,
+  // so due/overdue bills raise a browser notification (once per bill per day).
+  useEffect(() => {
+    const check = async () => {
+      await useBillStore.getState().refreshBills();
+      notifyPendingBills(useBillStore.getState().bills);
+    };
+    check();
+    const timer = setInterval(check, 30 * 60 * 1000);
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
 
   return (
-    <div className="min-h-screen flex bg-paper">
+    <div className="h-dvh flex bg-paper overflow-hidden">
       {/* Sidebar — always visible on desktop, off-canvas "More" panel on mobile */}
       <aside className={clsx(
         'fixed z-30 inset-y-0 left-0 w-64 h-dvh flex flex-col bg-surface border-r border-line transform transition-transform lg:translate-x-0 lg:static',
@@ -47,7 +67,7 @@ export default function Layout() {
           <span className="font-display text-lg font-semibold tracking-tight">Ledger</span>
         </div>
         <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-0.5">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((n) => !n.feature || features[n.feature]).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -60,6 +80,11 @@ export default function Layout() {
             >
               <Icon size={18} strokeWidth={2} />
               {label}
+              {to === '/bills' && pendingCount > 0 && (
+                <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-expense text-white text-[11px] font-semibold flex items-center justify-center">
+                  {pendingCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -105,9 +130,9 @@ export default function Layout() {
         <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
-      {/* Main content */}
-      <div className="flex-1 min-w-0">
-        <main className="p-4 pb-24 lg:p-8 lg:pb-8 max-w-7xl mx-auto">
+      {/* Main content — scrolls independently, sidebar stays put */}
+      <div className="flex-1 min-w-0 h-dvh overflow-y-auto">
+        <main className="px-2 pt-2 pb-20 sm:p-4 sm:pb-24 lg:p-8 lg:pb-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>
@@ -141,20 +166,25 @@ export default function Layout() {
           </div>
 
           <NavLink
-            to="/accounts"
+            to="/ledger"
             className={({ isActive }) => clsx(
               'flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium',
               isActive ? 'text-brand' : 'text-muted'
             )}
           >
-            <Wallet size={20} strokeWidth={2} />
-            Accounts
+            <Sheet size={20} strokeWidth={2} />
+            Ledger
           </NavLink>
 
           <button
             onClick={() => setMobileOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium text-muted"
+            className="relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium text-muted"
           >
+            {pendingCount > 0 && (
+              <span className="absolute top-2 right-1/2 translate-x-4 min-w-4 h-4 px-1 rounded-full bg-expense text-white text-[10px] font-semibold flex items-center justify-center">
+                {pendingCount}
+              </span>
+            )}
             <Menu size={20} strokeWidth={2} />
             More
           </button>

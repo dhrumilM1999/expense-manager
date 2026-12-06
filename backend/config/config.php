@@ -58,6 +58,19 @@ define('ALLOWED_UPLOAD_MIME', ['image/jpeg', 'image/png', 'image/webp', 'applica
 // ---- Misc ---------------------------------------------------------
 // define('APP_ENV', getenv('APP_ENV') ?: 'production'); // 'local' enables verbose errors
 define('APP_ENV', getenv('APP_ENV') ?: 'local');
+
+// Optional, git-ignored overrides (SMTP for password-reset emails, APP_URL). See local.example.php.
+if (is_file(__DIR__ . '/local.php')) require_once __DIR__ . '/local.php';
+foreach ([
+    'SMTP_HOST' => getenv('SMTP_HOST') ?: '', 'SMTP_PORT' => (int)(getenv('SMTP_PORT') ?: 587),
+    'SMTP_SECURE' => getenv('SMTP_SECURE') ?: 'tls', 'SMTP_USER' => getenv('SMTP_USER') ?: '',
+    'SMTP_PASS' => getenv('SMTP_PASS') ?: '', 'MAIL_FROM' => getenv('MAIL_FROM') ?: '',
+    'MAIL_FROM_NAME' => getenv('MAIL_FROM_NAME') ?: 'Ledger',
+    'APP_URL' => getenv('APP_URL') ?: 'http://localhost:5173',
+] as $k => $v) {
+    if (!defined($k)) define($k, $v);
+}
+define('PASSWORD_RESET_TTL_MINUTES', 30);
 error_reporting(APP_ENV === 'local' ? E_ALL : 0);
 ini_set('display_errors', APP_ENV === 'local' ? '1' : '0');
 date_default_timezone_set('UTC');

@@ -1,8 +1,16 @@
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
-import { LogOut, User, CircleDollarSign, Sparkles, Sun, Moon } from 'lucide-react';
+import { LogOut, User, CircleDollarSign, Sparkles, Sun, Moon, ToggleRight } from 'lucide-react';
+import { useFeatureStore, Feature } from '@/store/featureStore';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
+import ChangePassword from '@/components/forms/ChangePassword';
+
+const FEATURE_LIST: { key: Feature; label: string; hint: string }[] = [
+  { key: 'groups', label: 'Expense Groups', hint: 'Groups page, group charts and filters' },
+  { key: 'categories', label: 'Categories', hint: 'Categories page, quick bill buttons, category charts and filters' },
+  { key: 'budgets', label: 'Budgets', hint: 'Budgets page, budget progress and budget vs actual' },
+];
 
 const ROADMAP = [
   'Recurring Transactions', 'Subscription Tracker', 'EMI Tracker', 'Loan Tracker',
@@ -14,12 +22,13 @@ export default function Settings() {
   const { user, logout } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
   const navigate = useNavigate();
+  const { features, setFeature } = useFeatureStore();
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-2.5 sm:space-y-6 max-w-2xl">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Settings</h1>
-        <p className="text-sm text-muted">Your profile and what's coming next.</p>
+        <h1 className="font-display text-xl sm:text-2xl font-semibold">Settings</h1>
+        <p className="text-xs sm:text-sm text-muted">Your profile and what's coming next.</p>
       </div>
 
       <div className="card">
@@ -47,9 +56,36 @@ export default function Settings() {
         <p className="text-xs text-muted mt-2">Saved to your account, so it follows you when you sign in elsewhere.</p>
       </div>
 
+      <ChangePassword />
+
+      <div className="card">
+        <h3 className="font-medium mb-1 flex items-center gap-2"><ToggleRight size={17} /> Features</h3>
+        <p className="text-xs text-muted mb-3">Turn extra sections on or off. Turning one off only hides it — no data is deleted.</p>
+        <div className="divide-y divide-line">
+          {FEATURE_LIST.map(({ key, label, hint }) => (
+            <label key={key} className="flex items-center justify-between gap-4 py-3 cursor-pointer">
+              <span>
+                <span className="block text-sm font-medium">{label}</span>
+                <span className="block text-xs text-muted">{hint}</span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={features[key]}
+                aria-label={label}
+                onClick={() => setFeature(key, !features[key])}
+                className={clsx('relative w-11 h-6 shrink-0 rounded-full transition-colors', features[key] ? 'bg-brand' : 'bg-ink/15')}
+              >
+                <span className={clsx('absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform', features[key] && 'translate-x-5')} />
+              </button>
+            </label>
+          ))}
+        </div>
+      </div>
+
       <div className="card">
         <h3 className="font-medium mb-4 flex items-center gap-2"><User size={17} /> Profile</h3>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-2 sm:gap-4">
           <div><label className="label">Name</label><input className="input" value={user?.name ?? ''} disabled /></div>
           <div><label className="label">Email</label><input className="input" value={user?.email ?? ''} disabled /></div>
         </div>

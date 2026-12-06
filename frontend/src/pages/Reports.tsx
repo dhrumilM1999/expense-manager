@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AccountOptions from '@/components/ui/AccountOptions';
 import { useAppStore } from '@/store/appStore';
 import { api, API_URL } from '@/lib/api';
 import { Transaction } from '@/types';
@@ -6,6 +7,7 @@ import { formatMoney, formatDate } from '@/lib/format';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { useFeatures } from '@/store/featureStore';
 
 const EMPTY_FILTERS = {
   date_from: '', date_to: '', expense_group_id: '', category_id: '', account_id: '',
@@ -14,6 +16,7 @@ const EMPTY_FILTERS = {
 
 export default function Reports() {
   const { accounts, categories, groups, refreshAll } = useAppStore();
+  const features = useFeatures();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [rows, setRows] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(false);
@@ -72,11 +75,11 @@ export default function Reports() {
   const total = rows.reduce((s, r) => s + (r.type === 'expense' ? -Number(r.amount) : r.type === 'income' ? Number(r.amount) : 0), 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2.5 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Reports</h1>
-          <p className="text-sm text-muted">Filter your transactions and export for taxes, sharing, or record-keeping.</p>
+          <h1 className="font-display text-xl sm:text-2xl font-semibold">Reports</h1>
+          <p className="text-xs sm:text-sm text-muted">Filter your transactions and export for taxes, sharing, or record-keeping.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => downloadCsv('csv')} className="btn-secondary"><Download size={16} /> CSV</button>
@@ -85,7 +88,7 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="card grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="card grid sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div><label className="label">From</label><input className="input" type="date" value={filters.date_from} onChange={(e) => setFilters((f) => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="label">To</label><input className="input" type="date" value={filters.date_to} onChange={(e) => setFilters((f) => ({ ...f, date_to: e.target.value }))} /></div>
         <div>
@@ -94,22 +97,22 @@ export default function Reports() {
             <option value="">All</option><option value="income">Income</option><option value="expense">Expense</option><option value="transfer">Transfer</option>
           </select>
         </div>
-        <div>
+        {features.groups && <div>
           <label className="label">Expense Group</label>
           <select className="input" value={filters.expense_group_id} onChange={(e) => setFilters((f) => ({ ...f, expense_group_id: e.target.value }))}>
             <option value="">All</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
-        </div>
-        <div>
+        </div>}
+        {features.categories && <div>
           <label className="label">Category</label>
           <select className="input" value={filters.category_id} onChange={(e) => setFilters((f) => ({ ...f, category_id: e.target.value }))}>
             <option value="">All</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-        </div>
+        </div>}
         <div>
           <label className="label">Account</label>
           <select className="input" value={filters.account_id} onChange={(e) => setFilters((f) => ({ ...f, account_id: e.target.value }))}>
-            <option value="">All</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            <option value="">All</option><AccountOptions accounts={accounts} />
           </select>
         </div>
         <div><label className="label">Min Amount</label><input className="input amount" type="number" value={filters.amount_min} onChange={(e) => setFilters((f) => ({ ...f, amount_min: e.target.value }))} /></div>
@@ -122,7 +125,7 @@ export default function Reports() {
       </div>
 
       {/* Mobile: stacked cards instead of a cramped horizontal-scroll table */}
-      <div className="card p-0 divide-y divide-line sm:hidden">
+      <div className="card !p-0 divide-y divide-line sm:hidden">
         {loading ? (
           <div className="text-center py-8 text-muted text-sm">Loading…</div>
         ) : rows.length === 0 ? (
@@ -132,7 +135,7 @@ export default function Reports() {
             {rows.map((r) => (
               <div key={r.id} className="px-4 py-3">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-sm font-medium capitalize">{r.category_name || (r.type === 'transfer' ? 'Transfer' : r.type)}</span>
+                  <span className="text-sm font-medium capitalize">{(features.categories ? r.category_name : r.description) || (r.type === 'transfer' ? 'Transfer' : r.type)}</span>
                   <span className={`amount text-sm shrink-0 ${r.type === 'income' ? 'amount-income' : r.type === 'expense' ? 'amount-expense' : 'amount-transfer'}`}>
                     {formatMoney(r.amount)}
                   </span>
@@ -151,13 +154,13 @@ export default function Reports() {
         )}
       </div>
 
-      <div className="hidden sm:block card p-0 overflow-x-auto">
+      <div className="hidden sm:block card !p-0 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-muted border-b border-line">
             <tr>
               <th className="px-5 py-3 font-medium">Date</th>
               <th className="px-5 py-3 font-medium">Type</th>
-              <th className="px-5 py-3 font-medium">Category</th>
+              {features.categories && <th className="px-5 py-3 font-medium">Category</th>}
               <th className="px-5 py-3 font-medium">Account</th>
               <th className="px-5 py-3 font-medium">Description</th>
               <th className="px-5 py-3 font-medium text-right">Amount</th>
@@ -172,7 +175,7 @@ export default function Reports() {
               <tr key={r.id}>
                 <td className="px-5 py-2.5">{formatDate(r.txn_date)}</td>
                 <td className="px-5 py-2.5 capitalize">{r.type}</td>
-                <td className="px-5 py-2.5">{r.category_name || '-'}</td>
+                {features.categories && <td className="px-5 py-2.5">{r.category_name || '-'}</td>}
                 <td className="px-5 py-2.5">{r.account_name}{r.to_account_name ? ` → ${r.to_account_name}` : ''}</td>
                 <td className="px-5 py-2.5 text-muted">{r.description || '-'}</td>
                 <td className={`px-5 py-2.5 text-right amount ${r.type === 'income' ? 'amount-income' : r.type === 'expense' ? 'amount-expense' : 'amount-transfer'}`}>

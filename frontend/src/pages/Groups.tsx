@@ -39,16 +39,16 @@ export default function Groups() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2.5 sm:space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Expense Groups</h1>
-          <p className="text-sm text-muted">Organize spending by who or what it's for — Personal, Household, Trip, and more.</p>
+          <h1 className="font-display text-xl sm:text-2xl font-semibold">Expense Groups</h1>
+          <p className="text-xs sm:text-sm text-muted">Organize spending by who or what it's for — Personal, Household, Trip, and more.</p>
         </div>
         <button onClick={openAdd} className="btn-primary"><Plus size={16} /> New Group</button>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
         {groups.map((g) => (
           <SwipeToReveal
             key={g.id}
