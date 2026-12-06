@@ -1,11 +1,21 @@
-# Deny access to sensitive folders directly over HTTP
+# Pass the login header through to PHP (many shared hosts drop it otherwise).
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+# Never serve database dumps, notes or local settings over HTTP.
 <IfModule mod_authz_core.c>
-  <FilesMatch "\.(sql|md)$">
+  <FilesMatch "\.(sql|md|example\.php)$|^\.">
     Require all denied
   </FilesMatch>
 </IfModule>
 <IfModule !mod_authz_core.c>
-  <FilesMatch "\.(sql|md)$">
+  <FilesMatch "\.(sql|md|example\.php)$|^\.">
     Order allow,deny
     Deny from all
   </FilesMatch>

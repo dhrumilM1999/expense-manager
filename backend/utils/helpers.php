@@ -54,7 +54,10 @@ function sendSuccess($data = [], int $code = 200): void
 function requireAuth(): int
 {
     $headers = function_exists('getallheaders') ? getallheaders() : [];
-    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+    // Shared hosts (Apache + FastCGI/CGI) often hide the Authorization header from PHP; .htaccess
+    // copies it into HTTP_AUTHORIZATION / REDIRECT_HTTP_AUTHORIZATION, so check those too.
+    $authHeader = $headers['Authorization'] ?? $headers['authorization']
+        ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
 
     if (!$authHeader || stripos($authHeader, 'Bearer ') !== 0) {
         sendError('Unauthorized: missing token', 401);
