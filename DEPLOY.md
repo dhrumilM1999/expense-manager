@@ -57,11 +57,30 @@ uncomment the `SMTP_*` / `MAIL_FROM` lines and use a Gmail **App Password**
 (Google account → Security → 2-Step Verification → App passwords). Without this,
 "Forgot password?" won't send anything — use **Settings → Change password** while logged in.
 
-## Updating later
-1. `python tools/make-deploy.py`
-2. Upload `deploy/upload/` again. **Don't** overwrite `backend/config/local.php`
-   (it isn't in the upload folder, so a normal upload leaves it alone).
-3. If the update adds a file in `backend/migrations/`, run it once in phpMyAdmin → SQL.
+## Updating later (one command)
+
+**One-time setup:** copy `tools/ftp.example.ini` to `deploy/ftp.ini` and fill in the FTP host and
+username from the InfinityFree client area → FTP Details. Leave `password` empty to be asked each time.
+
+**Every update:**
+```powershell
+python tools/deploy.py
+```
+It builds the app, connects over FTP and uploads **only the files that changed** (`index.html` last).
+It never uploads or deletes `backend/config/local.php` or `.jwt_secret` on the server. If there's a new
+file in `backend/migrations/`, it stops and asks you to run it in phpMyAdmin → SQL first.
+Then open the site and press **Ctrl+F5**.
+
+| Command | Does |
+|---|---|
+| `python tools/deploy.py --dry-run` | Shows what would be uploaded, changes nothing |
+| `python tools/deploy.py --clean` | Also deletes old build files from `htdocs/assets/` |
+| `python tools/deploy.py --all` | Re-uploads every file (e.g. after editing files on the server by hand) |
+
+The first run uploads everything once; after that only changes go up.
+
+**Live data is the real data now.** Never import `ledger-live-import.sql` again — it would replace
+your live entries. Before big updates, back up with phpMyAdmin → Export.
 
 ## Good to know
 - Free plans limit daily traffic and CPU; fine for personal use.
