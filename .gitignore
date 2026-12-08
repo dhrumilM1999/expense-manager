@@ -7,3 +7,4 @@ backend/config/.jwt_secret
 *.log
 backend/config/local.php
 deploy/
+__pycache__/
