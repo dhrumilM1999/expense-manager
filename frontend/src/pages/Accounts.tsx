@@ -76,12 +76,12 @@ export default function Accounts() {
 
   return (
     <div className="space-y-2.5 sm:space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-semibold">Accounts</h1>
-          <p className="text-xs sm:text-sm text-muted">Total across all accounts: <span className="amount text-ink font-medium">{formatMoney(totalBalance)}</span></p>
+          <p className="text-xs sm:text-sm text-muted">Total: <span className="amount text-ink font-medium whitespace-nowrap">{formatMoney(totalBalance)}</span></p>
         </div>
-        <button onClick={() => openAdd()} className="btn-primary"><Plus size={16} /> New Account</button>
+        <button onClick={() => openAdd()} className="btn-primary"><Plus size={16} /> <span className="sm:hidden">New</span><span className="hidden sm:inline">New Account</span></button>
       </div>
 
       {groupAccounts(accounts).map((e) => {
@@ -150,7 +150,7 @@ export default function Accounts() {
           </div>
           <div>
             <label className="label">Bank (optional)</label>
-            <input className="input" list="bank-groups" value={form.bank_group} placeholder="e.g. 2801 — leave empty if it's its own account"
+            <input className="input" list="bank-groups" value={form.bank_group} placeholder="e.g. 2801 (optional)"
               onChange={(e) => setForm((f) => ({ ...f, bank_group: e.target.value }))} />
             <datalist id="bank-groups">{bankGroupNames(accounts).map((g) => <option key={g} value={g} />)}</datalist>
             <p className="text-[11px] text-muted mt-1">Accounts with the same bank are sub-accounts of one bank account; the bank total is shown on top.</p>
@@ -210,15 +210,16 @@ function AccountCard({ a, name, onEdit, onAdjust, onArchive }: {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium truncate">{name}</p>
-            <p className="text-xs text-muted">{TYPE_META[a.type].label}{Number(a.exclude_from_totals) ? ' · not counted in income/expense' : ''}</p>
+            <p className="text-xs text-muted truncate">{TYPE_META[a.type].label}{Number(a.exclude_from_totals) ? ' · not counted in income/expense' : ''}</p>
           </div>
+          <p className={clsx('sm:hidden amount text-base font-semibold whitespace-nowrap', Number(a.current_balance) < 0 && 'text-expense')}>{formatMoney(a.current_balance)}</p>
           <div className="hidden md:group-hover:flex gap-0.5">
             <button onClick={() => onAdjust(a)} className="p-1.5 rounded-lg hover:bg-ink/5 text-muted" title="Correct balance"><Scale size={15} /></button>
             <button onClick={() => onEdit(a)} className="p-1.5 rounded-lg hover:bg-ink/5 text-muted" title="Edit"><Pencil size={15} /></button>
             <button onClick={() => onArchive(a.id)} className="p-1.5 rounded-lg hover:bg-expense/10 text-muted hover:text-expense" title="Archive"><Archive size={15} /></button>
           </div>
         </div>
-        <p className={clsx('amount text-xl sm:text-2xl font-semibold mt-2 whitespace-nowrap', Number(a.current_balance) < 0 && 'text-expense')}>{formatMoney(a.current_balance)}</p>
+        <p className={clsx('hidden sm:block amount text-2xl font-semibold mt-2 whitespace-nowrap', Number(a.current_balance) < 0 && 'text-expense')}>{formatMoney(a.current_balance)}</p>
       </div>
     </SwipeToReveal>
   );

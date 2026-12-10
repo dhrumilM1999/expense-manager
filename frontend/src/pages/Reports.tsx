@@ -88,7 +88,7 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="card grid sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div className="card grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 [&>div]:min-w-0">
         <div><label className="label">From</label><input className="input" type="date" value={filters.date_from} onChange={(e) => setFilters((f) => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="label">To</label><input className="input" type="date" value={filters.date_to} onChange={(e) => setFilters((f) => ({ ...f, date_to: e.target.value }))} /></div>
         <div>
@@ -117,8 +117,8 @@ export default function Reports() {
         </div>
         <div><label className="label">Min Amount</label><input className="input amount" type="number" value={filters.amount_min} onChange={(e) => setFilters((f) => ({ ...f, amount_min: e.target.value }))} /></div>
         <div><label className="label">Max Amount</label><input className="input amount" type="number" value={filters.amount_max} onChange={(e) => setFilters((f) => ({ ...f, amount_max: e.target.value }))} /></div>
-        <div><label className="label">Tag</label><input className="input" value={filters.tag} onChange={(e) => setFilters((f) => ({ ...f, tag: e.target.value }))} placeholder="e.g. weekend" /></div>
-        <div className="flex items-end gap-2">
+        <div className="col-span-2 sm:col-span-1"><label className="label">Tag</label><input className="input" value={filters.tag} onChange={(e) => setFilters((f) => ({ ...f, tag: e.target.value }))} placeholder="e.g. weekend" /></div>
+        <div className="col-span-2 sm:col-span-1 flex items-end gap-2">
           <button onClick={runReport} className="btn-primary w-full">Run Report</button>
           <button onClick={() => { setFilters(EMPTY_FILTERS); }} className="btn-ghost">Reset</button>
         </div>

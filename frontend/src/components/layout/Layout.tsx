@@ -59,7 +59,7 @@ export default function Layout() {
     <div className="h-dvh flex bg-paper overflow-hidden">
       {/* Sidebar — always visible on desktop, off-canvas "More" panel on mobile */}
       <aside className={clsx(
-        'fixed z-30 inset-y-0 left-0 w-64 h-dvh flex flex-col bg-surface border-r border-line transform transition-transform lg:translate-x-0 lg:static',
+        'fixed z-50 inset-y-0 left-0 w-64 max-w-[85vw] h-dvh flex flex-col bg-surface border-r border-line transform transition-transform lg:translate-x-0 lg:static',
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       )}>
         <div className="h-16 shrink-0 flex items-center gap-2 px-5 border-b border-line">
@@ -88,7 +88,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="relative shrink-0 p-3 border-t border-line">
+        <div className="relative shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-line">
           {calcOpen && <MiniCalculator onClose={() => setCalcOpen(false)} />}
           <div className="flex items-center gap-2 px-3 py-2">
             <div className="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm font-semibold">
@@ -127,12 +127,12 @@ export default function Layout() {
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setMobileOpen(false)} />
+        <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
       {/* Main content — scrolls independently, sidebar stays put */}
       <div className="flex-1 min-w-0 h-dvh overflow-y-auto">
-        <main className="px-2 pt-2 pb-20 sm:p-4 sm:pb-24 lg:p-8 lg:pb-8 max-w-7xl mx-auto">
+        <main className="px-2 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:p-8 lg:pb-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>

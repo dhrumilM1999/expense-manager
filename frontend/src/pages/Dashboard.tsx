@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { DashboardData } from '@/types';
-import { formatMoney, formatDate } from '@/lib/format';
+import { formatMoney, formatMoneyShort, formatDate, formatAxis } from '@/lib/format';
 import { TrendingUp, TrendingDown, PiggyBank, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -241,7 +241,7 @@ export default function Dashboard() {
         <div className={features.categories ? 'card lg:col-span-2' : 'card lg:col-span-3'}>
           <h3 className="font-medium mb-4">Income vs Expense (6 months)</h3>
           <ResponsiveContainer width="100%" height={260}>
-            <AreaChart data={data.income_vs_expense_trend}>
+            <AreaChart data={data.income_vs_expense_trend} margin={{ right: 12 }}>
               <defs>
                 <linearGradient id="inc" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#0B8457" stopOpacity={0.3} />
@@ -254,7 +254,7 @@ export default function Dashboard() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7E5E0" />
               <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} width={50} />
+              <YAxis tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} width={44} tickFormatter={formatAxis} />
               <Tooltip formatter={(v: number) => formatMoney(v)} contentStyle={{ borderRadius: 12, border: '1px solid #E7E5E0', fontSize: 13 }} />
               <Area type="monotone" dataKey="income" stroke="#0B8457" fill="url(#inc)" strokeWidth={2} name="Income" />
               <Area type="monotone" dataKey="expense" stroke="#B33A3A" fill="url(#exp)" strokeWidth={2} name="Expense" />
@@ -296,9 +296,9 @@ export default function Dashboard() {
             <EmptyHint text="Assign a group to your expenses to see this breakdown." />
           ) : (
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={data.spending_by_group} layout="vertical" margin={{ left: 10 }}>
+              <BarChart data={data.spending_by_group} layout="vertical" margin={{ left: 0, right: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E7E5E0" />
-                <XAxis type="number" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#12181B' }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip formatter={(v: number) => formatMoney(v)} />
                 <Bar dataKey="total" radius={[0, 6, 6, 0]}>
@@ -349,7 +349,10 @@ function StatCard({ icon: Icon, label, value, accent }: { icon: any; label: stri
         <span className="text-[11px] sm:text-sm text-muted">{label}</span>
         <Icon size={16} className={`${accent} hidden sm:block`} />
       </div>
-      <p className={`amount text-[13px] sm:text-xl font-semibold whitespace-nowrap truncate ${accent}`} title={formatMoney(value)}>{formatMoney(value)}</p>
+      <p className={`amount text-[clamp(11px,3.4vw,13px)] sm:text-xl font-semibold whitespace-nowrap truncate ${accent}`} title={formatMoney(value)}>
+        <span className="sm:hidden">{formatMoneyShort(value)}</span>
+        <span className="hidden sm:inline">{formatMoney(value)}</span>
+      </p>
     </div>
   );
 }

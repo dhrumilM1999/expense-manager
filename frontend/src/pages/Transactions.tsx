@@ -9,7 +9,7 @@ import { api, apiErrorMessage } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
 import { useFeatures } from '@/store/featureStore';
 import { Transaction, TxnSummary } from '@/types';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatMoneyShort } from '@/lib/format';
 import { groupAccounts, groupFilter, idsForFilter, subName } from '@/lib/accountGroups';
 import { QUICK_BILLS, QuickBillDef } from '@/lib/quickBills';
 import Modal from '@/components/ui/Modal';
@@ -271,9 +271,9 @@ export default function Transactions() {
           <h1 className="font-display text-xl sm:text-2xl font-semibold">Transactions</h1>
           <p className="text-xs sm:text-sm text-muted">{total} entr{total === 1 ? 'y' : 'ies'}{activeFilterCount ? ' match your filters' : ''}</p>
         </div>
-        <div className="grid grid-cols-[1fr_1fr_auto_auto] gap-1.5 w-full sm:w-auto sm:flex">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-1.5 w-full sm:w-auto sm:flex">
           <button onClick={() => setEditor({ mode: 'add', kind: 'expense' })} className="btn-primary px-2 sm:px-4"><Plus size={16} /> Add</button>
-          <button onClick={() => setEditor({ mode: 'add-transfer' })} className="btn-secondary px-2 sm:px-4"><ArrowLeftRight size={15} /> Transfer</button>
+          <button onClick={() => setEditor({ mode: 'add-transfer' })} className="btn-secondary px-2 sm:px-4"><ArrowLeftRight size={15} className="max-[359px]:hidden" /> Transfer</button>
           <button onClick={() => setTopupOpen(true)} className="btn-secondary px-2 sm:px-4" title="Load UPI Lite"><Zap size={15} className="text-brand" /> {topupLabel()}</button>
           <button onClick={exportCsv} className="btn-secondary px-2 sm:px-4" title="Download these entries as CSV"><Download size={15} /><span className="hidden sm:inline">CSV</span></button>
         </div>
@@ -295,7 +295,10 @@ export default function Transactions() {
         ].map((s) => (
           <div key={s.label} className="card min-w-0 px-2 py-2 sm:px-4 sm:py-3">
             <p className="text-[11px] sm:text-xs text-muted">{s.label}{filterIds && s.label !== 'Net' ? ' (incl. transfers)' : ''}</p>
-            <p className={clsx('amount text-[13px] sm:text-lg font-semibold truncate', s.cls)}>{formatMoney(s.value)}</p>
+            <p className={clsx('amount text-[clamp(11px,3.4vw,13px)] sm:text-lg font-semibold truncate', s.cls)} title={formatMoney(s.value)}>
+              <span className="sm:hidden">{formatMoneyShort(s.value)}</span>
+              <span className="hidden sm:inline">{formatMoney(s.value)}</span>
+            </p>
           </div>
         ))}
       </div>
@@ -312,7 +315,7 @@ export default function Transactions() {
                 <button onClick={() => setSearchInput('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted" aria-label="Clear search"><X size={15} /></button>
               )}
             </div>
-            <select className="input !w-auto py-1.5" value={filters.period} onChange={(e) => set({ period: e.target.value as Period })}>
+            <select className="input !w-auto max-w-[42%] py-1.5" value={filters.period} onChange={(e) => set({ period: e.target.value as Period })}>
               {PERIODS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
             <button onClick={() => setShowMore((v) => !v)} className={clsx('btn-secondary px-2.5 py-1.5', showMore && 'bg-brand/10 text-brand')} title="More filters">
@@ -327,7 +330,7 @@ export default function Transactions() {
             </div>
           )}
 
-          <div className="flex gap-1.5 overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0 [scrollbar-width:none]">
+          <div className="flex gap-1.5 overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0 [scrollbar-width:none] after:content-[''] after:shrink-0 after:w-0.5">
             {([['', 'All'], ['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer']] as const).map(([k, l]) => (
               <button key={k} onClick={() => set({ type: k })} className={chip(filters.type === k)}>{l}</button>
             ))}
@@ -434,20 +437,21 @@ export default function Transactions() {
         </div>
       </div>
 
-      {/* Bulk actions */}
+      {/* Bulk actions — the spacer keeps the last rows reachable above the floating bar */}
+      {selecting && <div className="h-24 sm:h-16" aria-hidden />}
       {selecting && (
-        <div className="fixed inset-x-2 bottom-20 lg:bottom-4 lg:left-[calc(16rem+1rem)] lg:right-4 z-30">
-          <div className="card !p-2 shadow-lg flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-medium px-1">{selected.size} selected</span>
-            <select className="input !w-auto flex-1 min-w-[9rem] py-1.5" value={moveTo} onChange={(e) => setMoveTo(e.target.value)} disabled={!selected.size}>
+        <div className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-4 lg:left-[calc(16rem+1rem)] lg:right-4 z-30">
+          <div className="card !p-2 shadow-lg grid grid-cols-[1fr_auto] sm:flex sm:items-center gap-1.5">
+            <span className="text-sm font-medium px-1 self-center">{selected.size} selected</span>
+            <button className="btn-secondary py-1.5 text-expense sm:order-last" onClick={() => bulk('delete')} disabled={!selected.size || bulkBusy}>
+              <Trash2 size={15} /> Delete
+            </button>
+            <select className="input min-w-0 sm:!w-auto sm:flex-1 py-1.5" value={moveTo} onChange={(e) => setMoveTo(e.target.value)} disabled={!selected.size}>
               <option value="">Move to account…</option>
               <AccountOptions accounts={active} />
             </select>
             <button className="btn-secondary py-1.5" onClick={() => bulk('move')} disabled={!selected.size || !moveTo || bulkBusy}>
               <FolderInput size={15} /> Move
-            </button>
-            <button className="btn-secondary py-1.5 text-expense" onClick={() => bulk('delete')} disabled={!selected.size || bulkBusy}>
-              <Trash2 size={15} /> Delete
             </button>
           </div>
         </div>

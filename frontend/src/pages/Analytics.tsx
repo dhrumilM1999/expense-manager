@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { formatMoney, formatDate } from '@/lib/format';
+import { formatMoney, formatDate, formatAxis } from '@/lib/format';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar, PieChart, Pie, Cell,
@@ -44,10 +44,10 @@ export default function Analytics() {
         <div className="card">
           <h3 className="font-medium mb-4">Monthly Trend & Cash Flow (12 months)</h3>
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={trend}>
+            <LineChart data={trend} margin={{ right: 12 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} {...GRID} />
               <XAxis dataKey="month" tick={AXIS} axisLine={false} tickLine={false} />
-              <YAxis tick={AXIS} axisLine={false} tickLine={false} width={50} />
+              <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={formatAxis} />
               <Tooltip formatter={(v: number) => formatMoney(v)} contentStyle={{ borderRadius: 12, border: '1px solid #E7E5E0', fontSize: 13 }} />
               <Legend />
               <Line type="monotone" dataKey="income" stroke="#0B8457" strokeWidth={2} dot={false} name="Income" />
@@ -75,10 +75,10 @@ export default function Analytics() {
           <h3 className="font-medium mb-4">Expense by Group ({year})</h3>
           {byGroup.length === 0 ? <EmptyState /> : (
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={byGroup}>
+              <BarChart data={byGroup} margin={{ right: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} {...GRID} />
                 <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={50} />
+                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={formatAxis} />
                 <Tooltip formatter={(v: number) => formatMoney(v)} />
                 <Bar dataKey="total" radius={[6, 6, 0, 0]}>
                   {byGroup.map((g, i) => <Cell key={i} fill={g.color || '#6B7280'} />)}
@@ -92,10 +92,10 @@ export default function Analytics() {
           <h3 className="font-medium mb-4">Budget vs Actual (this month)</h3>
           {budgetVsActual.length === 0 ? <EmptyState text="Set category budgets to see this comparison." /> : (
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={budgetVsActual}>
+              <BarChart data={budgetVsActual} margin={{ right: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} {...GRID} />
                 <XAxis dataKey="category" tick={AXIS} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={50} />
+                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={formatAxis} />
                 <Tooltip formatter={(v: number) => formatMoney(v)} />
                 <Legend />
                 <Bar dataKey="budget" fill="#6B7280" radius={[6, 6, 0, 0]} name="Budget" />
@@ -108,10 +108,10 @@ export default function Analytics() {
         <div className="card lg:col-span-2">
           <h3 className="font-medium mb-4">Year-over-Year Expense Comparison</h3>
           <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={yoy}>
+            <LineChart data={yoy} margin={{ right: 12 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} {...GRID} />
               <XAxis dataKey="month" tick={AXIS} axisLine={false} tickLine={false} />
-              <YAxis tick={AXIS} axisLine={false} tickLine={false} width={50} />
+              <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={formatAxis} />
               <Tooltip formatter={(v: number) => formatMoney(v)} />
               <Legend />
               {yoy[0] && Object.keys(yoy[0]).filter((k) => k !== 'month').map((k, i) => (

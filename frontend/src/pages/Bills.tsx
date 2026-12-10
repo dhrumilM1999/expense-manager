@@ -73,24 +73,29 @@ export default function Bills() {
         {list.map((b) => {
           const s = billStatus(b, today);
           return (
-            <div key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <div className="flex-1 min-w-[180px]">
-                <p className="font-medium">{b.name}</p>
-                <p className="text-xs text-muted flex flex-wrap items-center gap-x-2">
-                  <span>{formatDue(b.next_due_date)}</span>
-                  <span className="inline-flex items-center gap-1"><Repeat size={11} />{FREQUENCY_LABEL[b.frequency]}</span>
-                  {b.account_name && <span>· {b.account_name}</span>}
-                  {b.notes && <span>· {b.notes}</span>}
-                </p>
+            <div key={b.id} className="px-3 sm:px-4 py-3 sm:flex sm:items-center sm:gap-3">
+              <div className="flex items-start gap-3 sm:flex-1 min-w-0">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium break-words">{b.name}</p>
+                  <p className="text-xs text-muted flex flex-wrap items-center gap-x-2">
+                    <span>{formatDue(b.next_due_date)}</span>
+                    <span className="inline-flex items-center gap-1"><Repeat size={11} />{FREQUENCY_LABEL[b.frequency]}</span>
+                    {b.account_name && <span>· {b.account_name}</span>}
+                    {b.notes && <span>· {b.notes}</span>}
+                  </p>
+                </div>
+                <span className="sm:hidden amount amount-expense font-medium whitespace-nowrap">{formatMoney(b.amount)}</span>
               </div>
+              <div className="flex items-center gap-2 sm:gap-3 mt-2 sm:mt-0">
               <span className={clsx('text-xs font-medium px-2 py-1 rounded-full whitespace-nowrap', STATUS_STYLE[s])}>{dueLabel(b, today)}</span>
-              <span className="amount amount-expense font-medium w-28 text-right">{formatMoney(b.amount)}</span>
-              <div className="flex items-center gap-1">
+              <span className="hidden sm:inline amount amount-expense font-medium w-28 text-right">{formatMoney(b.amount)}</span>
+              <div className="flex items-center gap-0.5 sm:gap-1 ml-auto sm:ml-0">
                 <button onClick={() => setPaying(b)} className="btn-primary py-1.5 px-3 text-sm"><Check size={15} /> Paid</button>
                 <button onClick={() => skip(b)} className="p-2 rounded-lg hover:bg-ink/5 text-muted" title="Skip this time"><SkipForward size={15} /></button>
                 <a href={googleCalendarUrl(b)} target="_blank" rel="noreferrer" className="p-2 rounded-lg hover:bg-ink/5 text-muted" title="Add to Google Calendar"><CalendarPlus size={15} /></a>
                 <button onClick={() => { setEditing(b); setFormOpen(true); }} className="p-2 rounded-lg hover:bg-ink/5 text-muted" title="Edit"><Pencil size={15} /></button>
                 <button onClick={() => remove(b)} className="p-2 rounded-lg hover:bg-expense/10 text-expense" title="Delete"><Trash2 size={15} /></button>
+              </div>
               </div>
             </div>
           );

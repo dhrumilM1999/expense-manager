@@ -132,7 +132,7 @@ export default function TransactionForm({
         <AmountInput
           value={watch('amount')}
           onChange={(n) => setValue('amount', n, { shouldValidate: true })}
-          placeholder="-1000 for expense, 1000 for income"
+          placeholder="-1000 expense · 1000 income"
           allowNegative
           autoFocus
         />

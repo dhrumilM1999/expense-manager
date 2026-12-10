@@ -234,8 +234,8 @@ export default function Ledger() {
         <div className="card !p-0 overflow-hidden min-w-0">
           {/* Quick entry */}
           <form onSubmit={submit} className="grid grid-cols-6 gap-1.5 p-2 sm:gap-2 sm:p-3 border-b border-line bg-ink/[0.02] 2xl:grid-cols-[140px_140px_1fr_160px_1fr_auto]">
-            <input type="date" className="input col-span-3 2xl:col-span-1" value={date} onChange={(e) => setDate(e.target.value)} required />
-            <select className="input col-span-3 2xl:col-span-1" value={accountId} onChange={(e) => setAccountId(e.target.value)} required>
+            <input type="date" className="input col-span-3 min-w-0 !px-1.5 sm:!px-3 2xl:col-span-1" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <select className="input col-span-3 min-w-0 2xl:col-span-1" value={accountId} onChange={(e) => setAccountId(e.target.value)} required>
               <AccountOptions accounts={activeAccounts} />
             </select>
             <input ref={descRef} className="input col-span-6 2xl:col-span-1" placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} required />
@@ -255,7 +255,7 @@ export default function Ledger() {
 
           {/* Filters */}
           <div className="flex flex-col gap-1.5 p-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:p-3 border-b border-line">
-            <div className="flex gap-1.5 overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0 [scrollbar-width:none]">
+            <div className="flex gap-1.5 overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0 [scrollbar-width:none] after:content-[''] after:shrink-0 after:w-0.5">
               <button onClick={() => setAccFilter('')} className={chip(!accFilter)}>All</button>
               {accountEntries.map((e) =>
                 e.kind === 'single' ? (

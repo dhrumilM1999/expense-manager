@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatMoneyShort } from '@/lib/format';
 
 /** Inflow (positive) and expense (negative) totals, as the sheet shows them. */
 export interface Totals { inflow: number; expense: number }
@@ -18,8 +18,10 @@ export default function SummaryTable({ title, rows, label = (k) => k, onPick, ba
   const totalHand = rows.reduce((s, [k, v]) => s + (balance ? balance(k) : v.inflow + v.expense), 0);
   const total = rows.reduce((s, [, v]) => ({ inflow: s.inflow + v.inflow, expense: s.expense + v.expense }), { inflow: 0, expense: 0 });
   const cell = (n: number) => (
-    <td className={clsx('px-2 py-1 sm:py-1.5 text-right font-mono whitespace-nowrap', n < 0 ? 'amount-expense' : n > 0 ? 'amount-income' : 'text-muted')}>
-      {formatMoney(n)}
+    <td className={clsx('px-1.5 sm:px-2 py-1 sm:py-1.5 text-right font-mono whitespace-nowrap', n < 0 ? 'amount-expense' : n > 0 ? 'amount-income' : 'text-muted')} title={formatMoney(n)}>
+      {/* Phones: whole rupees so all columns fit without sideways scrolling */}
+      <span className="sm:hidden">{formatMoneyShort(n)}</span>
+      <span className="hidden sm:inline">{formatMoney(n)}</span>
     </td>
   );
   return (
@@ -28,15 +30,15 @@ export default function SummaryTable({ title, rows, label = (k) => k, onPick, ba
         <thead className="bg-ink/[0.03] text-left uppercase tracking-wide text-muted">
           <tr>
             <th className="px-2 py-1.5 sm:py-2 font-medium">{title}</th>
-            <th className="px-2 py-1.5 sm:py-2 font-medium text-right">Inflow</th>
-            <th className="px-2 py-1.5 sm:py-2 font-medium text-right">Expense</th>
-            <th className="px-2 py-1.5 sm:py-2 font-medium text-right">In Hand</th>
+            <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 font-medium text-right">Inflow</th>
+            <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 font-medium text-right">Expense</th>
+            <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 font-medium text-right">In Hand</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(([k, v]) => (
             <tr key={k} className="border-t border-line hover:bg-ink/[0.02] cursor-pointer" onClick={() => onPick?.(k)}>
-              <td className="px-2 py-1 sm:py-1.5 font-medium">{label(k)}</td>
+              <td className="px-2 py-1 sm:py-1.5 font-medium max-w-[6.5rem] sm:max-w-none truncate sm:whitespace-normal" title={label(k)}>{label(k)}</td>
               {cell(v.inflow)}{cell(v.expense)}{cell(balance ? balance(k) : v.inflow + v.expense)}
             </tr>
           ))}
