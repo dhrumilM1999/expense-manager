@@ -23,6 +23,18 @@ interface AuthState {
   hydrate: () => void;
 }
 
+function isValidSession(token: unknown, user: unknown): boolean {
+  return typeof token === 'string' && token.length > 20 && !!user && typeof user === 'object' && 'id' in (user as object);
+}
+
+function saveSession(data: any) {
+  if (!isValidSession(data?.token, data?.user)) {
+    throw new Error('The server sent an unexpected reply. Please reload the page and try again.');
+  }
+  sessionStorage.setItem('em_token', data.token);
+  sessionStorage.setItem('em_user', JSON.stringify(data.user));
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: null,
@@ -32,10 +44,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   hydrate: () => {
     const token = sessionStorage.getItem('em_token');
     const userRaw = sessionStorage.getItem('em_user');
-    if (token && userRaw) {
+    if (!token || !userRaw) return;
+    try {
       const user = JSON.parse(userRaw);
+      if (!isValidSession(token, user)) throw new Error('bad session');
       adoptAccountTheme(user);
       set({ token, user });
+    } catch {
+      // Broken saved login (e.g. "undefined" from a bad server reply) — clear it and show the login page.
+      sessionStorage.removeItem('em_token');
+      sessionStorage.removeItem('em_user');
     }
   },
 
@@ -43,12 +61,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const { data } = await api.post('/auth.php?action=login', { email, password });
-      sessionStorage.setItem('em_token', data.token);
-      sessionStorage.setItem('em_user', JSON.stringify(data.user));
+      saveSession(data);
       adoptAccountTheme(data.user);
       set({ user: data.user, token: data.token, loading: false });
     } catch (err) {
-      set({ loading: false, error: apiErrorMessage(err, 'Could not log in.') });
+      set({ loading: false, error: err instanceof Error && err.message.startsWith('The server') ? err.message : apiErrorMessage(err, 'Could not log in.') });
       throw err;
     }
   },
@@ -57,12 +74,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const { data } = await api.post('/auth.php?action=register', { name, email, password });
-      sessionStorage.setItem('em_token', data.token);
-      sessionStorage.setItem('em_user', JSON.stringify(data.user));
+      saveSession(data);
       adoptAccountTheme(data.user);
       set({ user: data.user, token: data.token, loading: false });
     } catch (err) {
-      set({ loading: false, error: apiErrorMessage(err, 'Could not create account.') });
+      set({ loading: false, error: err instanceof Error && err.message.startsWith('The server') ? err.message : apiErrorMessage(err, 'Could not create account.') });
       throw err;
     }
   },
