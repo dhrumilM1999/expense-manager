@@ -90,4 +90,6 @@ define('PASSWORD_RESET_TTL_MINUTES', 30);
 // ---- Misc ---------------------------------------------------------
 error_reporting(APP_ENV === 'local' ? E_ALL : 0);
 ini_set('display_errors', APP_ENV === 'local' ? '1' : '0');
-date_default_timezone_set('UTC');
+// "Today" and "this month" follow the users' clock (India). Auth times use gmdate() and are unaffected.
+configDefault('APP_TIMEZONE', 'Asia/Kolkata');
+date_default_timezone_set(APP_TIMEZONE);

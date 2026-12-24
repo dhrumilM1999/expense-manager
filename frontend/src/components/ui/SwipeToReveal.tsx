@@ -18,28 +18,46 @@ export default function SwipeToReveal({
 }: { children: ReactNode; actions: SwipeAction[]; className?: string }) {
   const [offset, setOffset] = useState(0);
   const dragging = useRef(false);
-  const startX = useRef(0);
+  // 'none' until the finger has moved enough to tell a sideways swipe from a scroll.
+  const axis = useRef<'none' | 'x' | 'y'>('none');
+  const moved = useRef(false);
+  const start = useRef({ x: 0, y: 0 });
   const startOffset = useRef(0);
   const maxOffset = actions.length * ACTION_WIDTH;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'touch') return;
     dragging.current = true;
-    startX.current = e.clientX;
+    axis.current = 'none';
+    moved.current = false;
+    start.current = { x: e.clientX, y: e.clientY };
     startOffset.current = offset;
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragging.current) return;
-    const delta = e.clientX - startX.current;
-    setOffset(Math.max(-maxOffset, Math.min(0, startOffset.current + delta)));
+    const dx = e.clientX - start.current.x, dy = e.clientY - start.current.y;
+    if (axis.current === 'none') {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; // still a tap
+      axis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis.current === 'x') e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (axis.current !== 'x') return; // vertical: let the page scroll
+    moved.current = true;
+    setOffset(Math.max(-maxOffset, Math.min(0, startOffset.current + dx)));
   };
 
   const endDrag = () => {
     if (!dragging.current) return;
     dragging.current = false;
-    setOffset((o) => (o < -maxOffset / 2 ? -maxOffset : 0));
+    if (axis.current === 'x') setOffset((o) => (o < -maxOffset / 2 ? -maxOffset : 0));
+    axis.current = 'none';
+  };
+
+  // A swipe must not also count as a tap on the row (which would open the editor).
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; return; }
+    if (offset !== 0) { e.stopPropagation(); setOffset(0); } // tap on an open row just closes it
   };
 
   return (
@@ -68,6 +86,7 @@ export default function SwipeToReveal({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onClickCapture={onClickCapture}
       >
         {children}
       </div>

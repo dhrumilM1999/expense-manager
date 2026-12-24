@@ -30,11 +30,11 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-paper px-4">
+    <div className="min-h-dvh flex items-center justify-center bg-paper px-4">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 justify-center mb-8">
           <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center text-white font-display text-xl font-semibold">₹</div>
-          <span className="font-display text-2xl font-semibold tracking-tight">Ledger</span>
+          <span className="font-display text-2xl font-semibold tracking-tight">Hisab Ledger</span>
         </div>
         <div className="card">
           <h1 className="font-display text-xl font-semibold mb-1">Welcome back</h1>

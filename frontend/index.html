@@ -1,21 +1,327 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Ledger — Personal Expense Manager</title>
+    <title>Hisab Ledger — Free Daily Expense Tracker for India (Bank, UPI Lite &amp; Cash)</title>
+    <meta name="description" content="Hisab Ledger is a free personal expense tracker for India. Write your daily hisab like a notebook, track bank sub-accounts, UPI Lite and your cash wallet, see what you spent today, this week and this month, and get bill reminders." />
+    <link rel="canonical" href="https://hisab.free.nf/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0B6E4F" />
+    <meta name="application-name" content="Hisab Ledger" />
+    <meta name="apple-mobile-web-app-title" content="Hisab" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-512.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Link previews (WhatsApp, Facebook, X, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hisab Ledger" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://hisab.free.nf/" />
+    <meta property="og:title" content="Hisab Ledger — Your daily hisab, simple and free" />
+    <meta property="og:description" content="Track bank, UPI Lite and cash in one simple ledger. See today's, this week's and this month's spending. Bill reminders for light, gas and mobile." />
+    <meta property="og:image" content="https://hisab.free.nf/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hisab Ledger — Your daily hisab, simple and free" />
+    <meta name="twitter:description" content="Track bank, UPI Lite and cash in one simple ledger. Bill reminders included." />
+    <meta name="twitter:image" content="https://hisab.free.nf/og-image.png" />
+
+    <!-- Structured data for search engines and AI answer engines -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://hisab.free.nf/#website",
+          "url": "https://hisab.free.nf/",
+          "name": "Hisab Ledger",
+          "inLanguage": "en-IN"
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://hisab.free.nf/#app",
+          "name": "Hisab Ledger",
+          "url": "https://hisab.free.nf/",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Any (web browser on Android, iPhone, Windows, Mac)",
+          "browserRequirements": "Requires a modern web browser with JavaScript",
+          "inLanguage": "en-IN",
+          "description": "A free web-based personal expense tracker for India. Record income and expenses like a notebook, split a bank account into sub-accounts, track UPI Lite and cash wallets, see daily, weekly and monthly spending, set bill reminders and export reports.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+          "featureList": [
+            "Sheet-style quick entry: type a description and a minus amount for an expense",
+            "Bank sub-accounts (one bank account split into pockets)",
+            "UPI Lite wallet tracking with one-tap top-up",
+            "Cash wallet with one-tap ATM withdrawal",
+            "Spent today, this week and this month with average per day",
+            "Day, week and month views of every entry",
+            "Upcoming bills with reminders and calendar export",
+            "CSV, Excel and PDF reports",
+            "Dark mode and phone-friendly layout"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://hisab.free.nf/#faq",
+          "mainEntity": [
+            {"@type": "Question", "name": "What is Hisab Ledger?", "acceptedAnswer": {"@type": "Answer", "text": "It's a money diary for your phone. You write down what you spend and what comes in, the way you would in a notebook, and Hisab keeps the balance of every bank account, your UPI Lite wallet and the cash in your pocket. It's made for the way people in India actually pay."}},
+            {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, it's free to sign up and use. There's nothing to install either. It opens in your phone's browser, and you can add it to your home screen so it feels like an app."}},
+            {"@type": "Question", "name": "Do I have to link my bank account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Hisab never asks for your bank login, UPI PIN, card number or OTP, and it doesn't read your SMS. You type the entries yourself, so it works with any bank, any UPI app and plain cash."}},
+            {"@type": "Question", "name": "How does UPI Lite tracking work?", "acceptedAnswer": {"@type": "Answer", "text": "Make a UPI Lite account in Hisab. Every time you top it up, tap Load UPI Lite. The money moves from your bank to the wallet, and the small payments you make later come out of the wallet. Both balances stay right."}},
+            {"@type": "Question", "name": "I took cash from the ATM. How do I track it?", "acceptedAnswer": {"@type": "Answer", "text": "Tap Withdraw cash and pick the bank. The amount moves into your Cash Wallet. That isn't spending, so it doesn't count as an expense. When you pay cash for something, note it against the Cash Wallet and its balance comes down, just like the notes in your pocket."}},
+            {"@type": "Question", "name": "Can I see what I spent today?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The home screen shows what you spent today, this week and this month, plus your average per day. On the Transactions page you can view everything by day, week or month."}},
+            {"@type": "Question", "name": "Will it remind me about my light bill?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add a bill like Light bill, Gas bill or Mobile recharge once, with its due date and how often it repeats, and Hisab reminds you a few days before. You can also put your bills in Google Calendar or your phone's calendar so the reminder comes even when the app is closed. Hisab doesn't fetch the amount from your electricity board; you enter it."}},
+            {"@type": "Question", "name": "Can I split one bank account into parts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If you keep money aside inside one account, say for home, savings and personal, give each part the same bank name. Hisab shows the bank total with each part under it."}},
+            {"@type": "Question", "name": "Can I get my data out?", "acceptedAnswer": {"@type": "Answer", "text": "Anytime. Download your entries as CSV, Excel or PDF from Reports."}}
+          ]
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      /* Signed-in visitors and app pages skip the public home page while the app loads. */
+      .app-boot #landing { display: none; }
+    </style>
     <script>
       (function () {
         var stored = localStorage.getItem('em_theme');
         var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         if (theme === 'dark') document.documentElement.classList.add('dark');
+        if (sessionStorage.getItem('em_token') || location.pathname !== '/') document.documentElement.classList.add('app-boot');
       })();
     </script>
   </head>
   <body class="bg-paper text-ink font-sans antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Public home page. It is plain HTML so search engines and AI assistants can read it
+        without running JavaScript; the app shows this same markup at "/" for signed-out visitors.
+      -->
+      <div id="landing" class="min-h-dvh overflow-x-clip">
+        <header class="lp-header">
+          <nav class="max-w-6xl mx-auto flex items-center gap-3 px-4 h-14" aria-label="Main">
+            <a href="/" class="flex items-center gap-2 mr-auto" aria-label="Hisab Ledger home">
+              <span class="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-display font-semibold">₹</span>
+              <span class="font-display text-lg font-semibold tracking-tight">Hisab Ledger</span>
+            </a>
+            <a href="#how" class="hidden md:inline text-sm text-muted hover:text-ink">How it works</a>
+            <a href="#features" class="hidden md:inline text-sm text-muted hover:text-ink">Features</a>
+            <a href="#faq" class="hidden md:inline text-sm text-muted hover:text-ink">Questions</a>
+            <a href="/login" class="text-sm font-medium px-2 py-1.5 rounded-lg hover:bg-ink/5">Log in</a>
+            <a href="/register" class="btn-primary py-1.5">Start free</a>
+          </nav>
+        </header>
+
+        <main>
+          <!-- Hero -->
+          <section class="relative">
+            <div class="lp-glow" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto px-4 pt-10 pb-14 sm:pt-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
+              <div>
+                <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
+                  <span class="w-1.5 h-1.5 rounded-full bg-income"></span> Free money diary · made for India
+                </p>
+                <h1 class="font-display text-[2.5rem] leading-[1.05] sm:text-6xl font-semibold mt-5 tracking-tight">
+                  Paid at the counter?<br /><span class="lp-underline">Note it in 3 taps.</span>
+                </h1>
+                <p class="text-lg text-muted mt-5 max-w-xl">
+                  Chai, petrol, the kirana bill, an ATM withdrawal, a UPI Lite top-up. Write it down as it happens and Hisab keeps every balance right, so at night you know exactly where the money went.
+                </p>
+                <div class="flex flex-wrap gap-3 mt-7">
+                  <a href="/register" class="btn-primary px-6 py-3 text-base shadow-soft">Start your hisab, it's free</a>
+                  <a href="#how" class="btn-secondary px-6 py-3 text-base">Watch it work</a>
+                </div>
+                <ul class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-muted max-w-xl">
+                  <li class="flex items-center gap-2"><span class="tick">✓</span> No bank login, no SMS reading</li>
+                  <li class="flex items-center gap-2"><span class="tick">✓</span> Works in any phone browser</li>
+                  <li class="flex items-center gap-2"><span class="tick">✓</span> Excel &amp; PDF whenever you want</li>
+                </ul>
+              </div>
+
+              <div class="relative mx-auto w-full max-w-[330px] lg:max-w-[350px]">
+                <div class="phone phone-tilt"><div class="phone-screen"><video class="w-full h-full object-cover" autoplay muted loop playsinline preload="metadata" poster="/img/v2/quick-add-poster.webp" aria-label="Screen recording: adding a ₹1,250 shopping expense paid by UPI Lite in a few taps"><source src="/img/v2/quick-add-demo.mp4" type="video/mp4" /></video></div><span class="phone-island" aria-hidden="true"></span></div>
+                <div class="float-card fc-1" aria-hidden="true"><span class="fc-dot bg-expense"></span><span><b>−₹20</b> Chai · Cash</span></div>
+                <div class="float-card fc-2" aria-hidden="true"><span class="text-base">🔔</span><span>Light bill in <b>3 days</b></span></div>
+                <div class="float-card fc-3" aria-hidden="true"><span class="fc-dot bg-transfer"></span><span>ATM <b>₹2,000</b> → Cash wallet</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- What it is -->
+          <section class="border-y border-line bg-surface">
+            <div class="max-w-3xl mx-auto px-4 py-12 sm:py-16 text-center">
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">What is Hisab Ledger?</h2>
+              <p class="mt-4 text-muted text-base sm:text-lg leading-relaxed">
+                Hisab Ledger is a free expense tracker for India that works like the notebook your parents kept, minus the arithmetic.
+                You note income and expenses yourself. Hisab keeps the balance of each bank account (even split into parts), your UPI Lite wallet and your cash wallet,
+                shows what you spent today, this week and this month, and reminds you before bills like electricity, gas and mobile recharge are due.
+                It never asks for your bank password or UPI PIN.
+              </p>
+            </div>
+          </section>
+
+          <!-- A day with Hisab -->
+          <section id="how" class="max-w-6xl mx-auto px-4 py-16 sm:py-24">
+            <p class="lp-kicker">How it works</p>
+            <h2 class="lp-h2">One ordinary day, written down</h2>
+            <p class="lp-lead">No setup marathon. Add your accounts once with today's balance, then just note things as they happen.</p>
+            <ol class="timeline mt-10">
+              <li><span class="tl-time">8:10 am</span><div><h3>Chai at the tapri</h3><p>Tap <b>+</b>, type 20, tap <i>Chai</i>. Cash wallet is already picked because that's what you usually use. Done before the glass is empty.</p></div><span class="tl-amt amount-expense">−₹20</span></li>
+              <li><span class="tl-time">11:30 am</span><div><h3>ATM on the way to work</h3><p>Tap <b>Withdraw cash</b>. ₹2,000 leaves your bank and lands in your cash wallet. It's not spending, so your expenses don't jump.</p></div><span class="tl-amt amount-transfer">₹2,000</span></li>
+              <li><span class="tl-time">1:15 pm</span><div><h3>D-Mart run</h3><p>Paid ₹1,250 by UPI Lite. Three taps, and the wallet balance goes down by exactly that much.</p></div><span class="tl-amt amount-expense">−₹1,250</span></li>
+              <li><span class="tl-time">6:00 pm</span><div><h3>A nudge about the light bill</h3><p>It's due in 3 days. When you pay it, tap <b>Paid</b> and the bill moves to next month by itself.</p></div><span class="tl-amt text-muted">₹1,240</span></li>
+              <li><span class="tl-time">10:00 pm</span><div><h3>The question everyone asks at night</h3><p>"Where did today's money go?" The home screen says: <b>₹1,783 today</b>, ₹5,515 this week. Every rupee is in the list.</p></div><span class="tl-amt amount-expense">₹1,783</span></li>
+            </ol>
+          </section>
+
+          <!-- Features, zig-zag with real screens -->
+          <section id="features" class="bg-surface border-y border-line">
+            <div class="max-w-6xl mx-auto px-4 py-16 sm:py-24 space-y-20 sm:space-y-28">
+              <div class="text-center max-w-2xl mx-auto">
+                <p class="lp-kicker">Features</p>
+                <h2 class="lp-h2">Built around how you actually pay</h2>
+                <p class="lp-lead">Cash, UPI, cards, one bank account with money kept aside for different things. Hisab gets that.</p>
+              </div>
+
+              <div class="feature">
+                <div class="feature-media"><div class="phone "><div class="phone-screen"><img src="/img/v2/quickadd.webp" alt="Quick add sheet: amount ₹1,250, Shopping selected, paid from UPI Lite, with a big Save button" width="720" height="1220" loading="lazy" decoding="async" /></div><span class="phone-island" aria-hidden="true"></span></div></div>
+                <div class="feature-copy">
+                  <span class="feature-tag">⚡ Quick add</span>
+                  <h3>Faster than finding a pen</h3>
+                  <p>The keyboard opens straight away. Your usual things (Chai, Petrol, D-Mart) show up as one-tap chips, and the account you use most is already selected. Made a mistake? There's an Undo for a few seconds after you save.</p>
+                  <ul class="feature-list"><li>Learns your common entries</li><li>Today and Yesterday in one tap</li><li>Notes, tags and a bill photo when you need them</li></ul>
+                </div>
+              </div>
+
+              <div class="feature feature-flip">
+                <div class="feature-media"><div class="phone "><div class="phone-screen"><img src="/img/v2/dashboard.webp" alt="Home screen: spent today, this week, this month and average per day, then the bank and wallet balances" width="720" height="1220" loading="lazy" decoding="async" /></div><span class="phone-island" aria-hidden="true"></span></div></div>
+                <div class="feature-copy">
+                  <span class="feature-tag">📅 Daily hisab</span>
+                  <h3>Today, this week, this month. At a glance.</h3>
+                  <p>The home screen answers the only three questions that matter on most days. Tap any of them to see the actual entries. Want a monthly view for the family meeting? Switch the list to Month.</p>
+                  <ul class="feature-list"><li>Average spend per day</li><li>Day, week and month views</li><li>Bank-wise and month-wise totals</li></ul>
+                </div>
+              </div>
+
+              <div class="feature">
+                <div class="feature-media"><div class="phone "><div class="phone-screen"><img src="/img/v2/cash.webp" alt="Withdraw cash sheet: choose ₹500, ₹1,000, ₹2,000 or ₹5,000, from a bank account into the cash wallet" width="720" height="1220" loading="lazy" decoding="async" /></div><span class="phone-island" aria-hidden="true"></span></div></div>
+                <div class="feature-copy">
+                  <span class="feature-tag">💵 Cash &amp; UPI Lite</span>
+                  <h3>Your pocket and your phone wallet, finally counted</h3>
+                  <p>Most apps lose track the moment you take cash out. In Hisab, an ATM withdrawal moves money into your cash wallet and a UPI Lite top-up moves it into your UPI Lite wallet. Spending comes out of those, so the balances match real life.</p>
+                  <ul class="feature-list"><li>One tap for your usual amount</li><li>Never counted twice as an expense</li><li>Turn the buttons off if you don't need them</li></ul>
+                </div>
+              </div>
+
+              <div class="feature feature-flip">
+                <div class="feature-media"><div class="phone "><div class="phone-screen"><img src="/img/v2/bills.webp" alt="Upcoming bills page with pending and overdue totals, one-tap Light bill, Gas bill and Mobile recharge, and a Paid button" width="720" height="1220" loading="lazy" decoding="async" /></div><span class="phone-island" aria-hidden="true"></span></div></div>
+                <div class="feature-copy">
+                  <span class="feature-tag">🔔 Bills</span>
+                  <h3>No more "arre, the light bill!"</h3>
+                  <p>Add Light bill, Gas bill, Mobile recharge, rent, EMI or LIC once. Hisab reminds you before each due date, and when you tap Paid it records the expense and moves the bill to next time.</p>
+                  <ul class="feature-list"><li>14 common bills ready to add</li><li>Monthly, quarterly or yearly</li><li>Send them all to Google Calendar</li></ul>
+                </div>
+              </div>
+
+              <div class="feature">
+                <div class="feature-media"><div class="phone "><div class="phone-screen"><img src="/img/v2/transactions.webp" alt="Transactions page with totals, a quick entry row and the list grouped by day" width="720" height="1220" loading="lazy" decoding="async" /></div><span class="phone-island" aria-hidden="true"></span></div></div>
+                <div class="feature-copy">
+                  <span class="feature-tag">✍️ For spreadsheet people</span>
+                  <h3>Type it like a sheet if you prefer</h3>
+                  <p>There's a quick entry row too: "Chai", "−20", Enter. Minus means you spent it, a plain number means it came in. Filter by account, search, select many entries at once and move or delete them.</p>
+                  <ul class="feature-list"><li>One bank, many parts (Home, Savings, Personal)</li><li>Edit, copy or swipe to delete</li><li>CSV, Excel and PDF export</li></ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Desktop -->
+          <section class="max-w-6xl mx-auto px-4 py-16 sm:py-24">
+            <div class="text-center max-w-2xl mx-auto">
+              <p class="lp-kicker">Phone and laptop</p>
+              <h2 class="lp-h2">Same hisab on the big screen</h2>
+              <p class="lp-lead">Sit down on Sunday, open it on your laptop and look at the whole month properly. Everything stays in sync because it lives in your account, not on one phone.</p>
+            </div>
+            <div class="browser mt-10">
+              <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span><em>hisab.free.nf</em></div>
+              <img src="/img/v2/desktop.webp" alt="Hisab Ledger dashboard on a laptop: bank account with three parts, UPI Lite, cash wallet and credit card balances" width="1600" height="1000" loading="lazy" decoding="async" />
+            </div>
+          </section>
+
+          <!-- Notebook vs Hisab -->
+          <section class="bg-surface border-y border-line">
+            <div class="max-w-4xl mx-auto px-4 py-16 sm:py-20">
+              <h2 class="lp-h2 text-center">Notebook, spreadsheet or Hisab?</h2>
+              <div class="mt-8 overflow-x-auto">
+                <table class="compare">
+                  <thead><tr><th></th><th class="hl">Hisab</th><th>Notebook</th><th>Spreadsheet</th></tr></thead>
+                  <tbody>
+                    <tr><td>Add an entry on the go</td><td class="hl">3 taps</td><td>Need a pen</td><td>Fiddly on a phone</td></tr>
+                    <tr><td>Balances worked out for you</td><td class="hl">✓</td><td>✗</td><td>If you write formulas</td></tr>
+                    <tr><td>Cash and UPI Lite tracked</td><td class="hl">✓ one tap</td><td>Maybe</td><td>Manually</td></tr>
+                    <tr><td>Bill reminders</td><td class="hl">✓</td><td>✗</td><td>✗</td></tr>
+                    <tr><td>Spent today / this week</td><td class="hl">On the home screen</td><td>Add it up</td><td>Build a pivot</td></tr>
+                    <tr><td>Asks for bank login</td><td class="hl">No, never</td><td>No</td><td>No</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Privacy -->
+          <section class="max-w-5xl mx-auto px-4 py-16 sm:py-20 grid md:grid-cols-3 gap-4">
+            <div class="trust"><span class="trust-ico">🔐</span><h3>Your login, your data</h3><p>Only you can see your entries. Your password is stored scrambled (hashed), never as plain text.</p></div>
+            <div class="trust"><span class="trust-ico">🏦</span><h3>No bank connection</h3><p>No bank password, UPI PIN, OTP or SMS access. Ever. You stay in charge of what goes in.</p></div>
+            <div class="trust"><span class="trust-ico">📤</span><h3>Take it with you</h3><p>Download everything as Excel, CSV or PDF any time, for taxes, a CA, or just your own records.</p></div>
+          </section>
+
+          <!-- FAQ -->
+          <section id="faq" class="bg-surface border-t border-line">
+            <div class="max-w-3xl mx-auto px-4 py-16 sm:py-20">
+              <h2 class="lp-h2 text-center">Questions people ask</h2>
+              <div class="mt-8 space-y-2">
+<details class="faq"><summary>What is Hisab Ledger?</summary><p>It&#x27;s a money diary for your phone. You write down what you spend and what comes in, the way you would in a notebook, and Hisab keeps the balance of every bank account, your UPI Lite wallet and the cash in your pocket. It&#x27;s made for the way people in India actually pay.</p></details>
+<details class="faq"><summary>Is it free?</summary><p>Yes, it&#x27;s free to sign up and use. There&#x27;s nothing to install either. It opens in your phone&#x27;s browser, and you can add it to your home screen so it feels like an app.</p></details>
+<details class="faq"><summary>Do I have to link my bank account?</summary><p>No. Hisab never asks for your bank login, UPI PIN, card number or OTP, and it doesn&#x27;t read your SMS. You type the entries yourself, so it works with any bank, any UPI app and plain cash.</p></details>
+<details class="faq"><summary>How does UPI Lite tracking work?</summary><p>Make a UPI Lite account in Hisab. Every time you top it up, tap Load UPI Lite. The money moves from your bank to the wallet, and the small payments you make later come out of the wallet. Both balances stay right.</p></details>
+<details class="faq"><summary>I took cash from the ATM. How do I track it?</summary><p>Tap Withdraw cash and pick the bank. The amount moves into your Cash Wallet. That isn&#x27;t spending, so it doesn&#x27;t count as an expense. When you pay cash for something, note it against the Cash Wallet and its balance comes down, just like the notes in your pocket.</p></details>
+<details class="faq"><summary>Can I see what I spent today?</summary><p>Yes. The home screen shows what you spent today, this week and this month, plus your average per day. On the Transactions page you can view everything by day, week or month.</p></details>
+<details class="faq"><summary>Will it remind me about my light bill?</summary><p>Yes. Add a bill like Light bill, Gas bill or Mobile recharge once, with its due date and how often it repeats, and Hisab reminds you a few days before. You can also put your bills in Google Calendar or your phone&#x27;s calendar so the reminder comes even when the app is closed. Hisab doesn&#x27;t fetch the amount from your electricity board; you enter it.</p></details>
+<details class="faq"><summary>Can I split one bank account into parts?</summary><p>Yes. If you keep money aside inside one account, say for home, savings and personal, give each part the same bank name. Hisab shows the bank total with each part under it.</p></details>
+<details class="faq"><summary>Can I get my data out?</summary><p>Anytime. Download your entries as CSV, Excel or PDF from Reports.</p></details>
+              </div>
+            </div>
+          </section>
+
+          <!-- CTA -->
+          <section class="px-4 py-16 sm:py-20">
+            <div class="cta max-w-5xl mx-auto">
+              <div class="relative">
+                <h2 class="font-display text-3xl sm:text-4xl font-semibold">Start tonight. Thank yourself on the 30th.</h2>
+                <p class="mt-3 text-white/80 text-lg">It takes a minute to set up. Note tomorrow's chai and you're already doing better than most of us.</p>
+                <a href="/register" class="inline-flex mt-7 rounded-xl bg-white text-brand font-semibold px-7 py-3 text-base hover:bg-white/90 shadow-soft">Create your free account</a>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="border-t border-line pb-[env(safe-area-inset-bottom)]">
+          <div class="max-w-6xl mx-auto px-4 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+            <span>© Hisab Ledger · a simple money diary for India</span>
+            <span class="flex gap-4"><a href="/login" class="hover:text-ink">Log in</a><a href="/register" class="hover:text-ink">Sign up</a><a href="#faq" class="hover:text-ink">Questions</a></span>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <noscript><p style="padding:1rem;text-align:center">Hisab Ledger needs JavaScript to sign in and keep your accounts.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -12,7 +12,7 @@ Options -Indexes
 
 # Always fetch a fresh index.html so updates show up; hashed assets can be cached for long.
 <IfModule mod_headers.c>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "^(index\.html|version\.json|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(js|css|woff2?|svg|png|jpg|webp)$">

@@ -17,8 +17,9 @@ import { BellRing, ChevronRight } from 'lucide-react';
 import SummaryTable from '@/components/ui/SummaryTable';
 import clsx from 'clsx';
 import { groupAccounts, subName } from '@/lib/accountGroups';
-import WalletTopup, { topupLabel } from '@/components/forms/WalletTopup';
-import { Landmark, Zap } from 'lucide-react';
+import WalletShortcuts from '@/components/ui/WalletShortcuts';
+import { TXN_CHANGED } from '@/components/forms/QuickAdd';
+import { Landmark, CalendarDays } from 'lucide-react';
 
 const TYPE_ICON = { income: ArrowUpCircle, expense: ArrowDownCircle, transfer: ArrowLeftRight };
 const TYPE_CLASS = { income: 'amount-income', expense: 'amount-expense', transfer: 'amount-transfer' };
@@ -32,7 +33,6 @@ export default function Dashboard() {
   const pendingBills = bills.filter((b) => isPending(b));
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [topupOpen, setTopupOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   const handleQuickBill = (bill: QuickBillDef) => {
@@ -54,6 +54,13 @@ export default function Dashboard() {
       .finally(() => setLoading(false));
   }, [reloadKey]);
 
+  // Refresh after a quick add (or its undo).
+  useEffect(() => {
+    const onChange = () => setReloadKey((k) => k + 1);
+    window.addEventListener(TXN_CHANGED, onChange);
+    return () => window.removeEventListener(TXN_CHANGED, onChange);
+  }, []);
+
   if (loading) return <SkeletonDashboard />;
   if (!data) return <p className="text-muted">Could not load dashboard data.</p>;
 
@@ -66,15 +73,17 @@ export default function Dashboard() {
         <p className="text-xs sm:text-sm text-muted">Here's where your money stands — account by account.</p>
       </div>
 
+      {/* What did I spend today / this week / this month — the daily hisab question */}
+      {features.dailySummary && <SpendingGlance monthExpense={data.total_expense} reloadKey={reloadKey} />}
+
       {/* Account balances — the most important numbers, first */}
       <div className="space-y-2 sm:space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Account balance</h2>
-          <button onClick={() => setTopupOpen(true)} className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">
-            <Zap size={13} /> Load {topupLabel()} to UPI Lite
-          </button>
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap">Balances</h2>
+          <span className="flex flex-wrap justify-end gap-x-3 gap-y-1">
+            <WalletShortcuts variant="links" onDone={() => setReloadKey((k) => k + 1)} />
+          </span>
         </div>
-        <WalletTopup open={topupOpen} onClose={() => setTopupOpen(false)} onDone={() => setReloadKey((k) => k + 1)} />
         <div className="grid grid-cols-2 lg:grid-cols-4 grid-flow-row-dense gap-2 sm:gap-3">
           {groupAccounts(data.account_summary).map((e) => {
             if (e.kind === 'single') {
@@ -82,7 +91,7 @@ export default function Dashboard() {
               return (
                 <button
                   key={a.id}
-                  onClick={() => navigate('/ledger', { state: { accountId: a.id } })}
+                  onClick={() => navigate('/transactions', { state: { accountId: a.id } })}
                   className="card min-w-0 text-left hover:shadow-soft transition-shadow group"
                 >
                   <div className="flex items-center justify-between">
@@ -108,7 +117,7 @@ export default function Dashboard() {
             return (
               <div key={`g:${e.name}`} className="card min-w-0 col-span-2 !p-0 overflow-hidden">
                 <button
-                  onClick={() => navigate('/ledger', { state: { group: e.name } })}
+                  onClick={() => navigate('/transactions', { state: { group: e.name } })}
                   className="w-full flex items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-5 sm:pt-4 text-left hover:bg-ink/[0.02]"
                 >
                   <span className="min-w-0">
@@ -123,7 +132,7 @@ export default function Dashboard() {
                   {e.accounts.map((a) => (
                     <button
                       key={a.id}
-                      onClick={() => navigate('/ledger', { state: { accountId: a.id } })}
+                      onClick={() => navigate('/transactions', { state: { accountId: a.id } })}
                       className="w-full flex items-center gap-2 px-3 py-1.5 sm:px-5 text-left text-sm hover:bg-ink/[0.02]"
                     >
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: a.color }} />
@@ -155,14 +164,14 @@ export default function Dashboard() {
           balance={(name) => data.account_summary.find((a) => a.name === name)?.balance ?? 0}
           onPick={(name) => {
             const a = data.account_summary.find((x) => x.name === name);
-            if (a) navigate('/ledger', { state: { accountId: a.id } });
+            if (a) navigate('/transactions', { state: { accountId: a.id } });
           }}
         />
         <SummaryTable
           title="Month"
           rows={data.month_summary.map((m) => [m.month, { inflow: m.inflow, expense: -m.expense }])}
           label={(ym) => new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }).toUpperCase()}
-          onPick={(ym) => navigate('/ledger', { state: { month: ym } })}
+          onPick={(ym) => navigate('/transactions', { state: { month: ym } })}
         />
       </div>
 
@@ -200,7 +209,7 @@ export default function Dashboard() {
 
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted pt-2">This month</h2>
       {/* Quick add (category shortcuts) */}
-      {features.categories && <div className="space-y-3">
+      {features.categories && features.quickButtons && <div className="space-y-3">
         <div>
           <p className="text-xs font-medium text-muted mb-2">Daily</p>
           <QuickBills bills={QUICK_BILLS.filter((b) => b.group === 'daily')} onSelect={handleQuickBill} />
@@ -369,6 +378,52 @@ function SkeletonDashboard() {
         {[...Array(4)].map((_, i) => <div key={i} className="h-28 bg-ink/5 rounded-2xl" />)}
       </div>
       <div className="h-72 bg-ink/5 rounded-2xl" />
+    </div>
+  );
+}
+
+/**
+ * Daily / weekly / monthly hisab at a glance: what you spent today, this week and this month,
+ * and your average per day this month. Tap one to open those entries.
+ */
+function SpendingGlance({ monthExpense, reloadKey }: { monthExpense: number; reloadKey: number }) {
+  const navigate = useNavigate();
+  const [today, setToday] = useState<number | null>(null);
+  const [week, setWeek] = useState<number | null>(null);
+
+  useEffect(() => {
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const spent = (from: string) => api.get('/transactions.php', { params: { type: 'expense', date_from: from, date_to: ymd(now), limit: 1 } })
+      .then((r) => Number(r.data.summary?.expense ?? 0));
+    spent(ymd(now)).then(setToday).catch(() => setToday(null));
+    spent(ymd(monday)).then(setWeek).catch(() => setWeek(null));
+  }, [reloadKey]);
+
+  const day = new Date().getDate();
+  const tiles: { label: string; value: number | null; period: string }[] = [
+    { label: 'Today', value: today, period: 'today' },
+    { label: 'This week', value: week, period: 'this_week' },
+    { label: 'This month', value: monthExpense, period: 'this_month' },
+    { label: 'Avg / day', value: monthExpense / Math.max(1, day), period: 'this_month' },
+  ];
+  return (
+    <div className="card !p-0 overflow-hidden">
+      <div className="flex items-center gap-1.5 px-3 pt-2.5 sm:px-5 sm:pt-4 text-xs font-semibold uppercase tracking-wide text-muted">
+        <CalendarDays size={14} /> Spent
+      </div>
+      <div className="grid grid-cols-4 divide-x divide-line">
+        {tiles.map((t) => (
+          <button key={t.label} onClick={() => navigate('/transactions', { state: { period: t.period, type: 'expense' } })}
+            className="min-w-0 px-2 py-2 sm:px-5 sm:py-3 text-left hover:bg-ink/[0.02]">
+            <span className="block text-[11px] sm:text-xs text-muted truncate">{t.label}</span>
+            <span className="block amount text-[clamp(11px,3.4vw,13px)] sm:text-lg font-semibold text-expense truncate" title={t.value === null ? '' : formatMoney(t.value)}>
+              {t.value === null ? '…' : <><span className="sm:hidden">{formatMoneyShort(t.value)}</span><span className="hidden sm:inline">{formatMoney(t.value)}</span></>}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -9,45 +9,72 @@ import AccountOptions from '@/components/ui/AccountOptions';
 import clsx from 'clsx';
 
 /**
- * One-tap "load money into UPI Lite": records a transfer from a bank pocket to the wallet account,
- * so the bank goes down, the wallet goes up, and nothing counts as an expense until it is spent
- * from the wallet. The last used amount / from / wallet are remembered.
+ * One-tap money moves between your own accounts, recorded as a transfer so the bank goes down,
+ * the wallet goes up, and nothing counts as an expense until it is spent from the wallet:
+ *  - 'upi'  — load the digital wallet (GPay UPI Lite)
+ *  - 'cash' — withdraw cash (ATM / counter) into your real, physical wallet
+ * The last used amount / from / wallet are remembered per kind.
  */
 
-const PREFS_KEY = 'em_topup';
-const PRESETS = [200, 500, 1000, 2000];
+export type WalletKind = 'upi' | 'cash';
+
+const META: Record<WalletKind, {
+  prefsKey: string; presets: number[]; defaultAmount: number;
+  title: string; walletWord: string; createName: string; createType: Account['type']; color: string;
+  description: string; notes: string; intro: string; verb: string;
+}> = {
+  upi: {
+    prefsKey: 'em_topup', presets: [200, 500, 1000, 2000], defaultAmount: 500,
+    title: 'Load UPI Lite wallet', walletWord: 'UPI Lite', createName: 'UPI Lite', createType: 'upi', color: '#7A3FB3',
+    description: 'WALLET', notes: 'UPILITE', verb: 'Add',
+    intro: "You don't have a UPI Lite wallet account yet. Create one to track the money you load into GPay / PhonePe UPI Lite.",
+  },
+  cash: {
+    prefsKey: 'em_cash', presets: [500, 1000, 2000, 5000], defaultAmount: 2000,
+    title: 'Withdraw cash', walletWord: 'Cash wallet', createName: 'Cash Wallet', createType: 'cash', color: '#0B8457',
+    description: 'ATM', notes: 'CASH', verb: 'Withdraw',
+    intro: "You don't have a cash wallet yet. Create one to track the notes in your pocket — every ATM withdrawal adds to it, and cash spends come out of it.",
+  },
+};
 
 interface Prefs { walletId?: number; fromId?: number; amount?: number }
-const loadPrefs = (): Prefs => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}'); } catch { return {}; } };
-const savePrefs = (p: Prefs) => localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+const loadPrefs = (k: WalletKind): Prefs => { try { return JSON.parse(localStorage.getItem(META[k].prefsKey) ?? '{}'); } catch { return {}; } };
+const savePrefs = (k: WalletKind, p: Prefs) => localStorage.setItem(META[k].prefsKey, JSON.stringify(p));
 
-/** The UPI Lite wallet: the remembered one, else an account named "…lite…", else the first UPI account. */
-export function findWallet(accounts: Account[]): Account | undefined {
+/** The wallet for a kind: the remembered one, else a good guess from the account names / types. */
+export function findWallet(accounts: Account[], kind: WalletKind = 'upi'): Account | undefined {
   const active = accounts.filter((a) => !a.is_archived);
-  const id = loadPrefs().walletId;
-  return active.find((a) => a.id === id)
-    ?? active.find((a) => /lite/i.test(a.name))
-    ?? active.find((a) => a.type === 'upi');
+  const id = loadPrefs(kind).walletId;
+  const remembered = active.find((a) => a.id === id);
+  if (remembered) return remembered;
+  if (kind === 'upi') return active.find((a) => /lite/i.test(a.name)) ?? active.find((a) => a.type === 'upi');
+  // Cash: a cash-type account that isn't a pocket of a bank.
+  return active.find((a) => a.type === 'cash' && !a.bank_group);
 }
 
-export const topupAmount = () => loadPrefs().amount ?? 500;
+export const topupAmount = (kind: WalletKind = 'upi') => loadPrefs(kind).amount ?? META[kind].defaultAmount;
 /** "₹500" — short label for the shortcut buttons. */
-export const topupLabel = () => `₹${topupAmount().toLocaleString('en-IN')}`;
+export const topupLabel = (kind: WalletKind = 'upi') => `₹${topupAmount(kind).toLocaleString('en-IN')}`;
+/** Change the remembered default amount (Settings). */
+export const setTopupAmount = (kind: WalletKind, amount: number) => savePrefs(kind, { ...loadPrefs(kind), amount });
 
-export default function WalletTopup({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone?: () => void }) {
+export default function WalletTopup({ open, onClose, onDone, kind = 'upi' }: {
+  open: boolean; onClose: () => void; onDone?: () => void; kind?: WalletKind;
+}) {
+  const m = META[kind];
   const { accounts, refreshAll } = useAppStore();
   const active = useMemo(() => accounts.filter((a) => !a.is_archived), [accounts]);
   const [walletId, setWalletId] = useState('');
   const [fromId, setFromId] = useState('');
-  const [amount, setAmount] = useState('500');
+  const [amount, setAmount] = useState(String(m.defaultAmount));
   const [date, setDate] = useState(todayStr());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    const p = loadPrefs();
-    const wallet = findWallet(active);
+    const p = loadPrefs(kind);
+    const wallet = findWallet(active, kind);
     setWalletId(wallet ? String(wallet.id) : '');
     const from = active.find((a) => a.id === p.fromId && a.id !== wallet?.id) ?? active.find((a) => a.id !== wallet?.id && a.type === 'bank');
     setFromId(from ? String(from.id) : '');
@@ -60,18 +87,18 @@ export default function WalletTopup({ open, onClose, onDone }: { open: boolean; 
         })
         .catch(() => { /* keep the default */ });
     }
-    setAmount(String(p.amount ?? 500));
+    setAmount(String(p.amount ?? m.defaultAmount));
     setDate(todayStr());
     setError(null);
-  }, [open, active]);
+  }, [open, active, kind, m.defaultAmount]);
 
   const createWallet = async () => {
     setSaving(true); setError(null);
     try {
-      const { data } = await api.post('/accounts.php', { name: 'UPI Lite', type: 'upi', opening_balance: 0, color: '#7A3FB3' });
+      const { data } = await api.post('/accounts.php', { name: m.createName, type: m.createType, opening_balance: 0, color: m.color });
       await refreshAll();
       setWalletId(String(data.id));
-      savePrefs({ ...loadPrefs(), walletId: data.id });
+      savePrefs(kind, { ...loadPrefs(kind), walletId: data.id });
     } catch (err) { setError(apiErrorMessage(err, 'Could not create the wallet.')); } finally { setSaving(false); }
   };
 
@@ -82,35 +109,35 @@ export default function WalletTopup({ open, onClose, onDone }: { open: boolean; 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!wallet || !from || amt <= 0) return;
-    if (wallet.id === from.id) { setError('Pick a different account to load from.'); return; }
+    if (wallet.id === from.id) { setError('Pick a different account to take the money from.'); return; }
     setSaving(true); setError(null);
     try {
       await api.post('/transactions.php', {
         type: 'transfer', amount: amt, account_id: from.id, to_account_id: wallet.id,
-        txn_date: `${date} 12:00:00`, description: 'WALLET', notes: 'UPILITE',
+        txn_date: `${date} 12:00:00`, description: m.description, notes: m.notes,
       });
-      savePrefs({ walletId: wallet.id, fromId: from.id, amount: amt });
+      savePrefs(kind, { walletId: wallet.id, fromId: from.id, amount: amt });
       await refreshAll();
       onDone?.();
       onClose();
-    } catch (err) { setError(apiErrorMessage(err, 'Could not add money to the wallet.')); } finally { setSaving(false); }
+    } catch (err) { setError(apiErrorMessage(err, 'Could not save.')); } finally { setSaving(false); }
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Load UPI Lite wallet">
+    <Modal open={open} onClose={onClose} title={m.title}>
       {active.length > 0 && !wallet ? (
         <div className="space-y-3 text-sm">
-          <p className="text-muted">You don't have a UPI Lite wallet account yet. Create one to track the money you load into GPay UPI Lite.</p>
+          <p className="text-muted">{m.intro}</p>
           {error && <p className="text-expense">{error}</p>}
-          <button className="btn-primary w-full" onClick={createWallet} disabled={saving}>{saving ? 'Creating…' : 'Create "UPI Lite" wallet'}</button>
+          <button className="btn-primary w-full" onClick={createWallet} disabled={saving}>{saving ? 'Creating…' : `Create "${m.createName}"`}</button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <div className="flex gap-1.5">
-            {PRESETS.map((p) => (
+            {m.presets.map((p) => (
               <button key={p} type="button" onClick={() => setAmount(String(p))}
                 className={clsx('flex-1 rounded-lg py-1.5 text-sm font-medium', amt === p ? 'bg-brand text-white' : 'bg-ink/5')}>
-                ₹{p}
+                ₹{p.toLocaleString('en-IN')}
               </button>
             ))}
           </div>
@@ -132,7 +159,7 @@ export default function WalletTopup({ open, onClose, onDone }: { open: boolean; 
             </select>
           </div>
           <div>
-            <label className="label">Into wallet</label>
+            <label className="label">Into {kind === 'cash' ? 'cash wallet' : 'wallet'}</label>
             <select className="input" value={walletId} onChange={(e) => setWalletId(e.target.value)} required>
               <AccountOptions accounts={active} showBalance />
             </select>
@@ -145,7 +172,7 @@ export default function WalletTopup({ open, onClose, onDone }: { open: boolean; 
           )}
           {error && <p className="text-sm text-expense bg-expense/10 rounded-lg px-3 py-2">{error}</p>}
           <button type="submit" className="btn-primary w-full" disabled={saving || !wallet || !from || amt <= 0}>
-            {saving ? 'Adding…' : `Add ${formatMoney(amt)} to ${wallet?.name ?? 'wallet'}`}
+            {saving ? 'Saving…' : `${m.verb} ${formatMoney(amt)} to ${wallet?.name ?? m.walletWord}`}
           </button>
         </form>
       )}

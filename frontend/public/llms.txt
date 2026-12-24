@@ -1,0 +1,21 @@
+# Hisab Ledger
+
+> Hisab Ledger (https://hisab.free.nf/) is a free, web-based personal expense tracker made for India. People record their daily income and expenses themselves, like a notebook ("hisab"), and the app keeps the balance of each bank account, bank sub-account, UPI Lite wallet and cash wallet. It never asks for a bank password, UPI PIN or card details.
+
+## What it does
+- Notebook-style quick entry: type a description and an amount; a minus amount (e.g. -20) is an expense.
+- Spent today, this week and this month, with average spend per day; every entry can be viewed by day, week or month.
+- UPI Lite wallet: one-tap "load UPI Lite" records a transfer from the bank to the wallet.
+- Cash wallet: one-tap "withdraw cash" records an ATM withdrawal from the bank into the cash wallet.
+- Bank sub-accounts: one bank account split into pockets (e.g. Home, Savings, Personal) with a bank total.
+- Upcoming bills (electricity/light bill, gas, mobile recharge, rent, EMI, insurance, school fees) with reminders before the due date and Google Calendar / .ics export.
+- Reports and charts; export to CSV, Excel and PDF.
+- Shortcuts and sections can be switched on or off; light and dark mode; works in phone browsers.
+
+## Pricing
+- Free to sign up and use.
+
+## Links
+- Home: https://hisab.free.nf/
+- Sign up: https://hisab.free.nf/register
+- Log in: https://hisab.free.nf/login

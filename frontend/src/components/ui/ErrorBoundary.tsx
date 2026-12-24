@@ -19,7 +19,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="min-h-dvh flex items-center justify-center p-6">
           <div className="card max-w-md text-center">
             <AlertTriangle className="mx-auto mb-3 text-expense" size={28} />
             <h2 className="font-display text-lg font-semibold mb-1">Something went wrong</h2>

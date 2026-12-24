@@ -1,6 +1,25 @@
 import { Bill, BillFrequency } from '@/types';
 import { formatMoney } from '@/lib/format';
 
+/** Everyday Indian bills, one tap to start a reminder. */
+export interface BillPreset { name: string; emoji: string; frequency: BillFrequency; remind: number }
+export const BILL_PRESETS: BillPreset[] = [
+  { name: 'Light bill', emoji: '💡', frequency: 'monthly', remind: 3 },
+  { name: 'Gas bill', emoji: '🔥', frequency: 'monthly', remind: 3 },
+  { name: 'Mobile recharge', emoji: '📱', frequency: 'monthly', remind: 2 },
+  { name: 'WiFi / Internet', emoji: '🌐', frequency: 'monthly', remind: 3 },
+  { name: 'DTH / Cable TV', emoji: '📺', frequency: 'monthly', remind: 2 },
+  { name: 'Water bill', emoji: '🚰', frequency: 'quarterly', remind: 5 },
+  { name: 'House rent', emoji: '🏠', frequency: 'monthly', remind: 3 },
+  { name: 'Loan EMI', emoji: '🏦', frequency: 'monthly', remind: 3 },
+  { name: 'Credit card bill', emoji: '💳', frequency: 'monthly', remind: 5 },
+  { name: 'Insurance / LIC premium', emoji: '🛡️', frequency: 'yearly', remind: 15 },
+  { name: 'School / tuition fees', emoji: '🎒', frequency: 'quarterly', remind: 7 },
+  { name: 'Maid / milk / newspaper', emoji: '🥛', frequency: 'monthly', remind: 1 },
+  { name: 'Society maintenance', emoji: '🏢', frequency: 'monthly', remind: 3 },
+  { name: 'SIP / RD instalment', emoji: '📈', frequency: 'monthly', remind: 2 },
+];
+
 export const FREQUENCY_LABEL: Record<BillFrequency, string> = {
   once: 'One time', monthly: 'Every month', quarterly: 'Every 3 months', yearly: 'Every year',
 };

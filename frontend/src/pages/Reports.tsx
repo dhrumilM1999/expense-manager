@@ -115,8 +115,8 @@ export default function Reports() {
             <option value="">All</option><AccountOptions accounts={accounts} />
           </select>
         </div>
-        <div><label className="label">Min Amount</label><input className="input amount" type="number" value={filters.amount_min} onChange={(e) => setFilters((f) => ({ ...f, amount_min: e.target.value }))} /></div>
-        <div><label className="label">Max Amount</label><input className="input amount" type="number" value={filters.amount_max} onChange={(e) => setFilters((f) => ({ ...f, amount_max: e.target.value }))} /></div>
+        <div><label className="label">Min Amount</label><input className="input amount" inputMode="decimal" value={filters.amount_min} onChange={(e) => setFilters((f) => ({ ...f, amount_min: e.target.value }))} /></div>
+        <div><label className="label">Max Amount</label><input className="input amount" inputMode="decimal" value={filters.amount_max} onChange={(e) => setFilters((f) => ({ ...f, amount_max: e.target.value }))} /></div>
         <div className="col-span-2 sm:col-span-1"><label className="label">Tag</label><input className="input" value={filters.tag} onChange={(e) => setFilters((f) => ({ ...f, tag: e.target.value }))} placeholder="e.g. weekend" /></div>
         <div className="col-span-2 sm:col-span-1 flex items-end gap-2">
           <button onClick={runReport} className="btn-primary w-full">Run Report</button>

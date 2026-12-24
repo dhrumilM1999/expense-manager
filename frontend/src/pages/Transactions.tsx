@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  Plus, Pencil, Trash2, Copy, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight, Search, Zap, Download,
+  Plus, Pencil, Trash2, Copy, ArrowDownCircle, ArrowUpCircle, ArrowLeftRight, Search, Download,
   SlidersHorizontal, X, CheckSquare, Square, FolderInput,
 } from 'lucide-react';
 import { api, apiErrorMessage } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
-import { useFeatures } from '@/store/featureStore';
+import { useFeatures, usePrefs } from '@/store/featureStore';
+import { guessCategoryId } from '@/lib/categoryGuess';
+import WalletShortcuts from '@/components/ui/WalletShortcuts';
+import { useQuickAdd, TXN_CHANGED } from '@/components/forms/QuickAdd';
 import { Transaction, TxnSummary } from '@/types';
 import { formatMoney, formatMoneyShort } from '@/lib/format';
 import { groupAccounts, groupFilter, idsForFilter, subName } from '@/lib/accountGroups';
@@ -18,12 +21,12 @@ import QuickBills from '@/components/ui/QuickBills';
 import AccountOptions from '@/components/ui/AccountOptions';
 import TransactionForm from '@/components/forms/TransactionForm';
 import TransferForm from '@/components/forms/TransferForm';
-import WalletTopup, { topupLabel } from '@/components/forms/WalletTopup';
 
 /**
- * Transactions: everything you've entered, with totals for the current filters, filters by
- * type / period / account (or a whole bank) / amount, a day-by-day list, edit (transfers too),
- * copy, delete, bulk move/delete, and CSV export.
+ * Transactions (the old Ledger and Transactions pages, merged): a sheet-style quick-entry row,
+ * totals for the current filters, filters by type / period / account (or a whole bank) / amount,
+ * a list grouped by day, week or month, edit (transfers too), copy, delete, bulk move/delete,
+ * and CSV export.
  */
 
 const PAGE_SIZE = 50;
@@ -31,17 +34,26 @@ const TYPE_ICON = { income: ArrowUpCircle, expense: ArrowDownCircle, transfer: A
 const TYPE_BG = { income: 'bg-income/10', expense: 'bg-expense/10', transfer: 'bg-transfer/10' };
 const TYPE_TEXT = { income: 'text-income', expense: 'text-expense', transfer: 'text-transfer' };
 
-type Period = 'this_month' | 'last_month' | 'last_3' | 'this_year' | 'all' | 'custom';
+type Period = 'today' | 'yesterday' | 'this_week' | 'last_7' | 'this_month' | 'last_month' | 'last_3' | 'this_year' | 'all' | 'custom';
 const PERIODS: { key: Period; label: string }[] = [
-  { key: 'all', label: 'All time' }, { key: 'this_month', label: 'This month' }, { key: 'last_month', label: 'Last month' },
+  { key: 'all', label: 'All time' }, { key: 'today', label: 'Today' }, { key: 'yesterday', label: 'Yesterday' },
+  { key: 'this_week', label: 'This week' }, { key: 'last_7', label: 'Last 7 days' },
+  { key: 'this_month', label: 'This month' }, { key: 'last_month', label: 'Last month' },
   { key: 'last_3', label: 'Last 3 months' }, { key: 'this_year', label: 'This year' }, { key: 'custom', label: 'Custom…' },
 ];
+
+type GroupBy = 'day' | 'week' | 'month';
+const GROUP_KEY = 'em_groupby';
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function periodRange(p: Period, from: string, to: string): [string, string] {
   const now = new Date();
-  const y = now.getFullYear(), m = now.getMonth();
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
   switch (p) {
+    case 'today': return [ymd(now), ymd(now)];
+    case 'yesterday': { const t = new Date(y, m, d - 1); return [ymd(t), ymd(t)]; }
+    case 'this_week': return [ymd(weekStart(now)), ymd(now)];
+    case 'last_7': return [ymd(new Date(y, m, d - 6)), ymd(now)];
     case 'this_month': return [ymd(new Date(y, m, 1)), ymd(new Date(y, m + 1, 0))];
     case 'last_month': return [ymd(new Date(y, m - 1, 1)), ymd(new Date(y, m, 0))];
     case 'last_3': return [ymd(new Date(y, m - 2, 1)), ymd(new Date(y, m + 1, 0))];
@@ -49,6 +61,25 @@ function periodRange(p: Period, from: string, to: string): [string, string] {
     case 'custom': return [from, to];
     default: return ['', ''];
   }
+}
+
+/** Monday of the week the date falls in (Indian weeks start on Monday). */
+function weekStart(dt: Date) {
+  const day = (dt.getDay() + 6) % 7; // Mon = 0
+  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - day);
+}
+const parseDay = (s: string) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const groupKeyOf = (s: string, by: GroupBy) =>
+  by === 'month' ? s.slice(0, 7) : by === 'week' ? ymd(weekStart(parseDay(s))) : s.slice(0, 10);
+function groupLabel(key: string, by: GroupBy) {
+  if (by === 'day') return dayLabel(key);
+  if (by === 'month') {
+    const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1);
+    return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+  const a = parseDay(key), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+  const f = (x: Date) => x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return `${f(a)} – ${f(b)}`;
 }
 
 const dayLabel = (s: string) => {
@@ -81,11 +112,25 @@ export default function Transactions() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navState = location.state as { openAdd?: 'income' | 'expense'; billKey?: string; accountId?: number; group?: string } | null;
-  const [filters, setFilters] = useState<Filters>({
-    ...EMPTY,
-    account: navState?.group ? groupFilter(navState.group) : navState?.accountId ? String(navState.accountId) : '',
+  const navState = location.state as { openAdd?: 'income' | 'expense'; description?: string; billKey?: string; accountId?: number; group?: string; month?: string; period?: Period; type?: Filters['type'] } | null;
+  const prefs = usePrefs();
+  const [filters, setFilters] = useState<Filters>(() => {
+    const f: Filters = {
+      ...EMPTY,
+      account: navState?.group ? groupFilter(navState.group) : navState?.accountId ? String(navState.accountId) : '',
+    };
+    // Opened from the dashboard's "Spent" card: today / this week / this month.
+    if (navState?.period && PERIODS.some((x) => x.key === navState.period)) f.period = navState.period;
+    if (navState?.type) f.type = navState.type;
+    // Opened from a month row on the dashboard: show just that month.
+    if (navState?.month && /^\d{4}-\d{2}$/.test(navState.month)) {
+      const [yy, mm] = navState.month.split('-').map(Number);
+      Object.assign(f, { period: 'custom', from: ymd(new Date(yy, mm - 1, 1)), to: ymd(new Date(yy, mm, 0)) });
+    }
+    return f;
   });
+  const [groupBy, setGroupByState] = useState<GroupBy>(() => (localStorage.getItem(GROUP_KEY) as GroupBy) || 'day');
+  const setGroupBy = (g: GroupBy) => { setGroupByState(g); localStorage.setItem(GROUP_KEY, g); };
   const [searchInput, setSearchInput] = useState('');
   const [showMore, setShowMore] = useState(false);
 
@@ -98,7 +143,6 @@ export default function Transactions() {
   const [error, setError] = useState<string | null>(null);
 
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [topupOpen, setTopupOpen] = useState(false);
 
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -153,6 +197,16 @@ export default function Transactions() {
   useEffect(() => { load(1); setSelected(new Set()); /* eslint-disable-next-line */ }, [params]);
 
   const reload = () => { load(1); refreshAll(); };
+  const openQuickAdd = useQuickAdd((s) => s.open);
+
+  // A quick add (or its undo) from anywhere refreshes the list.
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
+  useEffect(() => {
+    const onChange = () => reloadRef.current();
+    window.addEventListener(TXN_CHANGED, onChange);
+    return () => window.removeEventListener(TXN_CHANGED, onChange);
+  }, []);
 
   // Opened from the Dashboard's quick bills / add buttons.
   useEffect(() => {
@@ -165,7 +219,7 @@ export default function Transactions() {
           setEditor({ mode: 'add', kind: 'expense', categoryId, description: `${bill.label} Bill` });
         } catch (err) { alert(apiErrorMessage(err, `Could not open ${bill.label}.`)); }
       } else {
-        setEditor({ mode: 'add', kind: navState.openAdd! });
+        setEditor({ mode: 'add', kind: navState.openAdd!, description: navState.description });
       }
     })();
     navigate(location.pathname, { replace: true, state: {} });
@@ -194,21 +248,22 @@ export default function Transactions() {
   };
   const counts = (t: Transaction) => !!filterIds || !excludedIds.has(Number(t.account_id));
 
+  // Rows grouped by day / week / month, each with its money in and out for the header.
   const days = useMemo(() => {
-    const out: { day: string; rows: Transaction[]; net: number }[] = [];
+    const out: { day: string; rows: Transaction[]; inflow: number; outflow: number }[] = [];
     if (filters.sort === 'amount_desc' || filters.sort === 'amount_asc') {
-      return txns.length ? [{ day: '', rows: txns, net: 0 }] : [];
+      return txns.length ? [{ day: '', rows: txns, inflow: 0, outflow: 0 }] : [];
     }
     txns.forEach((t) => {
-      const d = t.txn_date.slice(0, 10);
-      if (!out.length || out[out.length - 1].day !== d) out.push({ day: d, rows: [], net: 0 });
+      const k = groupKeyOf(t.txn_date, groupBy);
+      if (!out.length || out[out.length - 1].day !== k) out.push({ day: k, rows: [], inflow: 0, outflow: 0 });
       const g = out[out.length - 1];
       g.rows.push(t);
-      if (counts(t)) g.net += amountFor(t);
+      if (counts(t)) { const v = amountFor(t); if (v > 0) g.inflow += v; else g.outflow -= v; }
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [txns, filterIds, excludedIds, filters.sort]);
+  }, [txns, filterIds, excludedIds, filters.sort, groupBy]);
 
   const moneyIn = summary.income + summary.transfer_in;
   const moneyOut = summary.expense + summary.transfer_out;
@@ -261,7 +316,9 @@ export default function Transactions() {
   };
 
   const chip = (on: boolean) => clsx('shrink-0 px-2.5 py-1 rounded-full text-xs sm:text-sm font-medium transition-colors', on ? 'bg-brand text-white' : 'bg-ink/5 text-ink/80');
-  const defaultAccountId = filterIds && filterIds.size === 1 ? [...filterIds][0] : undefined;
+  // New entries go to the filtered account, else the one chosen in Settings.
+  const defaultAccountId = filterIds && filterIds.size === 1 ? [...filterIds][0]
+    : prefs.defaultAccountId && active.some((a) => String(a.id) === prefs.defaultAccountId) ? Number(prefs.defaultAccountId) : undefined;
 
   return (
     <div className={clsx('space-y-2 sm:space-y-4', selecting && 'pb-16')}>
@@ -271,15 +328,14 @@ export default function Transactions() {
           <h1 className="font-display text-xl sm:text-2xl font-semibold">Transactions</h1>
           <p className="text-xs sm:text-sm text-muted">{total} entr{total === 1 ? 'y' : 'ies'}{activeFilterCount ? ' match your filters' : ''}</p>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-1.5 w-full sm:w-auto sm:flex">
-          <button onClick={() => setEditor({ mode: 'add', kind: 'expense' })} className="btn-primary px-2 sm:px-4"><Plus size={16} /> Add</button>
-          <button onClick={() => setEditor({ mode: 'add-transfer' })} className="btn-secondary px-2 sm:px-4"><ArrowLeftRight size={15} className="max-[359px]:hidden" /> Transfer</button>
-          <button onClick={() => setTopupOpen(true)} className="btn-secondary px-2 sm:px-4" title="Load UPI Lite"><Zap size={15} className="text-brand" /> {topupLabel()}</button>
-          <button onClick={exportCsv} className="btn-secondary px-2 sm:px-4" title="Download these entries as CSV"><Download size={15} /><span className="hidden sm:inline">CSV</span></button>
+        <div className="grid grid-cols-2 min-[390px]:flex gap-1.5 w-full sm:w-auto [&>button]:min-w-0">
+          <button onClick={() => openQuickAdd('expense')} className="btn-primary flex-1 sm:flex-none px-2 sm:px-4"><Plus size={16} /> Add</button>
+          <button onClick={() => setEditor({ mode: 'add-transfer' })} className="btn-secondary flex-1 sm:flex-none px-2 sm:px-4"><ArrowLeftRight size={15} /> Transfer</button>
+          <WalletShortcuts onDone={reload} />
         </div>
       </div>
 
-      {features.categories && (
+      {features.categories && features.quickButtons && (
         <div className="space-y-2">
           <QuickBills bills={QUICK_BILLS.filter((b) => b.group === 'daily')} onSelect={handleQuickBill} />
           <QuickBills bills={QUICK_BILLS.filter((b) => b.group === 'bill')} onSelect={handleQuickBill} />
@@ -305,6 +361,7 @@ export default function Transactions() {
 
       {/* Filters */}
       <div className="card !p-0 min-w-0">
+        {features.quickEntry && <QuickEntry defaultAccountId={defaultAccountId} onAdded={reload} />}
         <div className="flex flex-col gap-1.5 p-2 sm:p-3">
           <div className="flex gap-1.5">
             <div className="relative flex-1 min-w-0">
@@ -371,16 +428,32 @@ export default function Transactions() {
             </div>
           )}
 
-          {(activeFilterCount > 0 || txns.length > 0) && (
-            <div className="flex items-center justify-between text-xs">
-              {activeFilterCount > 0
-                ? <button onClick={clearFilters} className="text-brand font-medium hover:underline">Clear {activeFilterCount} filter{activeFilterCount === 1 ? '' : 's'}</button>
-                : <span />}
-              <button onClick={() => (selecting ? exitSelect() : setSelecting(true))} className="flex items-center gap-1 text-muted hover:text-ink font-medium">
-                {selecting ? <><X size={14} /> Cancel select</> : <><CheckSquare size={14} /> Select</>}
-              </button>
+          <div className="flex items-center gap-2 text-xs">
+            {/* Daily / weekly / monthly hisab: how the list is grouped */}
+            <div className="inline-flex rounded-lg bg-ink/5 p-0.5" role="group" aria-label="Group entries by">
+              {(['day', 'week', 'month'] as GroupBy[]).map((g) => (
+                <button key={g} onClick={() => setGroupBy(g)} aria-pressed={groupBy === g}
+                  className={clsx('px-2 py-1 rounded-md font-medium capitalize', groupBy === g ? 'bg-surface shadow-softer text-ink' : 'text-muted')}>
+                  {g}
+                </button>
+              ))}
             </div>
-          )}
+            {activeFilterCount > 0 && (
+              <button onClick={clearFilters} className="text-brand font-medium hover:underline">Clear {activeFilterCount}</button>
+            )}
+            <span className="ml-auto flex items-center gap-3">
+              {txns.length > 0 && (
+                <button onClick={exportCsv} className="flex items-center gap-1 text-muted hover:text-ink font-medium" title="Download these entries as CSV">
+                  <Download size={14} /> CSV
+                </button>
+              )}
+              {txns.length > 0 && (
+                <button onClick={() => (selecting ? exitSelect() : setSelecting(true))} className="flex items-center gap-1 text-muted hover:text-ink font-medium">
+                  {selecting ? <><X size={14} /> Cancel</> : <><CheckSquare size={14} /> Select</>}
+                </button>
+              )}
+            </span>
+          </div>
         </div>
 
         {/* List */}
@@ -406,9 +479,12 @@ export default function Transactions() {
               {days.map((g) => (
                 <div key={g.day || 'sorted'}>
                   {g.day && (
-                    <div className="flex items-center justify-between px-2 sm:px-4 py-1 bg-ink/[0.04] text-[11px] font-semibold uppercase tracking-wide text-muted">
-                      <span>{dayLabel(g.day)} <span className="font-normal normal-case">· {g.rows.length}</span></span>
-                      {g.net !== 0 && <span className={clsx('amount normal-case', g.net < 0 ? 'amount-expense' : 'amount-income')}>{formatMoney(g.net)}</span>}
+                    <div className="sticky top-0 z-[1] flex items-center justify-between gap-2 px-2 sm:px-4 py-1 bg-surface/95 backdrop-blur border-b border-line text-[11px] font-semibold uppercase tracking-wide text-muted">
+                      <span className="truncate">{groupLabel(g.day, groupBy)} <span className="font-normal normal-case">· {g.rows.length}</span></span>
+                      <span className="amount normal-case flex gap-2 whitespace-nowrap">
+                        {g.inflow > 0 && <span className="amount-income">+{formatMoney(g.inflow)}</span>}
+                        {g.outflow > 0 && <span className="amount-expense">−{formatMoney(g.outflow)}</span>}
+                      </span>
                     </div>
                   )}
                   <div className="divide-y divide-line">
@@ -456,8 +532,6 @@ export default function Transactions() {
           </div>
         </div>
       )}
-
-      <WalletTopup open={topupOpen} onClose={() => setTopupOpen(false)} onDone={reload} />
 
       <Modal
         open={!!editor}
@@ -541,5 +615,72 @@ function Row({ t, amount, counted, showDate, selecting, selected, onToggle, onEd
     ]}>
       {body}
     </SwipeToReveal>
+  );
+}
+
+/**
+ * Sheet-style quick entry (from the old Ledger page): type a description and an amount, press Enter.
+ * A minus amount is an expense, a plain amount is income. Switch it off in Settings → Shortcuts.
+ */
+function QuickEntry({ defaultAccountId, onAdded }: { defaultAccountId?: number; onAdded: () => void }) {
+  const { accounts, categories } = useAppStore();
+  const active = useMemo(() => accounts.filter((a) => !a.is_archived), [accounts]);
+  const [date, setDate] = useState(ymd(new Date()));
+  const [accountId, setAccountId] = useState('');
+  const [desc, setDesc] = useState('');
+  const [amount, setAmount] = useState('');
+  const [saving, setSaving] = useState(false);
+  const descRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const want = defaultAccountId && active.some((a) => a.id === defaultAccountId) ? String(defaultAccountId) : '';
+    if (want) setAccountId(want);
+    else if (!accountId && active.length) setAccountId(String(active[0].id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultAccountId, active]);
+
+  const amountNum = parseFloat(amount) || 0;
+  const onAmount = (v: string) => {
+    const neg = v.trim().startsWith('-');
+    setAmount((neg ? '-' : '') + v.replace(/[^0-9.]/g, ''));
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!desc.trim() || !amountNum || !accountId) return;
+    const type = amountNum < 0 ? 'expense' : 'income';
+    setSaving(true);
+    try {
+      // Keep entries in the order they were typed: today's entries get the current time.
+      const now = new Date();
+      const time = date === ymd(now) ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}` : '12:00:00';
+      await api.post('/transactions.php', {
+        type, amount: Math.abs(amountNum), account_id: Number(accountId),
+        category_id: guessCategoryId(categories, desc, type),
+        txn_date: `${date} ${time}`, description: desc.trim(),
+      });
+      setDesc(''); setAmount('');
+      descRef.current?.focus();
+      onAdded();
+    } catch (err) {
+      alert(apiErrorMessage(err, 'Could not add entry.'));
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <form onSubmit={submit} className="grid grid-cols-6 sm:grid-cols-[140px_150px_minmax(0,1fr)_130px_auto] gap-1.5 p-2 sm:p-3 border-b border-line bg-ink/[0.02]" aria-label="Quick entry">
+      <input type="date" className="input col-span-3 sm:col-span-1 min-w-0 !px-1.5 sm:!px-3 py-1.5" value={date} onChange={(e) => setDate(e.target.value)} required aria-label="Date" />
+      <select className="input col-span-3 sm:col-span-1 min-w-0 py-1.5" value={accountId} onChange={(e) => setAccountId(e.target.value)} required aria-label="Account">
+        <AccountOptions accounts={active} />
+      </select>
+      <input ref={descRef} className="input col-span-6 sm:col-span-1 py-1.5" placeholder="What was it? e.g. Chai, Petrol" value={desc} onChange={(e) => setDesc(e.target.value)} required aria-label="Description" />
+      <input
+        className={clsx('input col-span-4 sm:col-span-1 py-1.5 font-mono', amountNum < 0 ? 'amount-expense' : amountNum > 0 ? 'amount-income' : '')}
+        inputMode="text" placeholder="-100 spent" value={amount} onChange={(e) => onAmount(e.target.value)} required aria-label="Amount: minus for expense"
+      />
+      <button type="submit" className="btn-primary col-span-2 sm:col-span-1 py-1.5" disabled={saving} title="Add entry (Enter)">
+        <Plus size={16} /> {saving ? '…' : 'Add'}
+      </button>
+    </form>
   );
 }

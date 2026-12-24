@@ -2,21 +2,22 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ArrowLeftRight, FolderKanban, Plus,
   Tags, Wallet, PiggyBank, FileBarChart, BarChart3, Settings, LogOut, Receipt, Menu,
-  Sun, Moon, Calculator, Sheet, BellRing,
+  Sun, Moon, Calculator, BellRing,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import MiniCalculator from '@/components/ui/MiniCalculator';
+import QuickAdd, { useQuickAdd } from '@/components/forms/QuickAdd';
+import { useLockScroll } from '@/lib/viewport';
 import { useFeatures, Feature } from '@/store/featureStore';
 import { useBillStore, usePendingBills, notifyPendingBills } from '@/store/billStore';
 
 const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; feature?: Feature }[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/ledger', label: 'Ledger (Sheet)', icon: Sheet },
-  { to: '/bills', label: 'Upcoming Bills', icon: BellRing },
   { to: '/transactions', label: 'Transactions', icon: Receipt },
+  { to: '/bills', label: 'Upcoming Bills', icon: BellRing },
   { to: '/transfer', label: 'Transfer', icon: ArrowLeftRight },
   { to: '/groups', label: 'Expense Groups', icon: FolderKanban, feature: 'groups' },
   { to: '/categories', label: 'Categories', icon: Tags, feature: 'categories' },
@@ -40,6 +41,26 @@ export default function Layout() {
   const [calcOpen, setCalcOpen] = useState(false);
   const features = useFeatures();
   const pendingCount = usePendingBills().length;
+  const openQuickAdd = useQuickAdd((s) => s.open);
+  useLockScroll(mobileOpen);
+
+  // Home-screen shortcut (/?quickadd=expense) and the "N" key open quick add.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('quickadd');
+    if (q === 'expense' || q === 'income') {
+      openQuickAdd(q);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
+      if (useQuickAdd.getState().kind) return;
+      e.preventDefault();
+      openQuickAdd('expense');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openQuickAdd]);
 
   // Check bills on load, every 30 minutes, and whenever the tab comes back into view,
   // so due/overdue bills raise a browser notification (once per bill per day).
@@ -56,17 +77,24 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="h-dvh flex bg-paper overflow-hidden">
+    <div className="min-h-dvh flex bg-paper lg:h-dvh lg:overflow-hidden">
       {/* Sidebar — always visible on desktop, off-canvas "More" panel on mobile */}
       <aside className={clsx(
         'fixed z-50 inset-y-0 left-0 w-64 max-w-[85vw] h-dvh flex flex-col bg-surface border-r border-line transform transition-transform lg:translate-x-0 lg:static',
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       )}>
-        <div className="h-16 shrink-0 flex items-center gap-2 px-5 border-b border-line">
+        <div className="h-16 box-content shrink-0 flex items-center gap-2 px-5 border-b border-line pt-[env(safe-area-inset-top)] lg:pt-0">
           <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-display font-semibold">₹</div>
-          <span className="font-display text-lg font-semibold tracking-tight">Ledger</span>
+          <span className="font-display text-lg font-semibold tracking-tight">Hisab Ledger</span>
         </div>
         <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-0.5">
+          <button
+            onClick={() => { setMobileOpen(false); openQuickAdd('expense'); }}
+            className="hidden lg:flex w-full items-center gap-2 justify-center mb-2 btn-primary"
+            title="Quick add (N)"
+          >
+            <Plus size={16} /> Add entry <kbd className="ml-1 text-[10px] font-mono opacity-70 border border-white/30 rounded px-1">N</kbd>
+          </button>
           {NAV.filter((n) => !n.feature || features[n.feature]).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -131,11 +159,13 @@ export default function Layout() {
       )}
 
       {/* Main content — scrolls independently, sidebar stays put */}
-      <div className="flex-1 min-w-0 h-dvh overflow-y-auto">
-        <main className="px-2 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:p-8 lg:pb-8 max-w-7xl mx-auto">
+      <div className="flex-1 min-w-0 lg:h-dvh lg:overflow-y-auto">
+        <main className="px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:p-8 lg:pb-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>
+
+      <QuickAdd />
 
       {/* Bottom tab bar — mobile only */}
       <nav className="fixed inset-x-0 bottom-0 z-30 lg:hidden bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
@@ -157,7 +187,7 @@ export default function Layout() {
 
           <div className="flex items-center justify-center h-full">
             <button
-              onClick={() => navigate('/transactions', { state: { openAdd: 'expense' } })}
+              onClick={() => openQuickAdd('expense')}
               className="w-12 h-12 -mt-6 rounded-full bg-brand text-white shadow-soft flex items-center justify-center active:scale-95 transition-transform"
               aria-label="Add transaction"
             >
@@ -166,25 +196,25 @@ export default function Layout() {
           </div>
 
           <NavLink
-            to="/ledger"
+            to="/bills"
             className={({ isActive }) => clsx(
-              'flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium',
+              'relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium',
               isActive ? 'text-brand' : 'text-muted'
             )}
-          >
-            <Sheet size={20} strokeWidth={2} />
-            Ledger
-          </NavLink>
-
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium text-muted"
           >
             {pendingCount > 0 && (
               <span className="absolute top-2 right-1/2 translate-x-4 min-w-4 h-4 px-1 rounded-full bg-expense text-white text-[10px] font-semibold flex items-center justify-center">
                 {pendingCount}
               </span>
             )}
+            <BellRing size={20} strokeWidth={2} />
+            Bills
+          </NavLink>
+
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium text-muted"
+          >
             <Menu size={20} strokeWidth={2} />
             More
           </button>
