@@ -3,8 +3,9 @@
     "version": "2.3",
     "date": "2026-12-25",
     "major": false,
-    "title": "See your password as you type",
+    "title": "Install Hisab, and see your password",
     "notes": [
+      "Install app: now works in Chrome and Edge. Find it in the menu, on the login page and on the homepage.",
       "Tap the eye in any password box to check what you typed."
     ]
   },

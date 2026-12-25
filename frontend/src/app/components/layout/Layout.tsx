@@ -11,7 +11,7 @@ import clsx from 'clsx';
 import MiniCalculator from '@/components/ui/MiniCalculator';
 import QuickAdd, { useQuickAdd } from '@/components/forms/QuickAdd';
 import OfflineBar from '@/components/ui/OfflineBar';
-import { InstallBanner } from '@/components/ui/InstallApp';
+import { InstallBanner, InstallMenuItem } from '@/components/ui/InstallApp';
 import AppLock from '@/components/ui/AppLock';
 import { useLockScroll } from '@/lib/viewport';
 import { useFeatures, Feature } from '@/store/featureStore';
@@ -130,6 +130,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="shrink-0 px-3 pb-2 empty:hidden"><InstallMenuItem /></div>
         <div className="relative shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-line">
           {calcOpen && <MiniCalculator onClose={() => setCalcOpen(false)} />}
           <div className="flex items-center gap-2 px-3 py-2">

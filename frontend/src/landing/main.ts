@@ -18,6 +18,19 @@ if (sessionStorage.getItem('em_token') || localStorage.getItem('em_token')) {
   $$<HTMLAnchorElement>('[data-auth="signup"]').forEach((a) => { a.href = '/dashboard'; a.textContent = 'Open app'; });
 }
 
+// ---- "Install app": the browser's own install window where there is one, else the steps on the login page. ----
+{
+  let ready: (Event & { prompt(): Promise<void> }) | null = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e as typeof ready; });
+  window.addEventListener('appinstalled', () => $$('[data-install]').forEach((a) => a.remove()));
+  $$('[data-install]').forEach((a) => a.addEventListener('click', (e) => {
+    if (!ready) return; // follow the link
+    e.preventDefault();
+    void ready.prompt();
+    ready = null; // works once
+  }));
+}
+
 // ---- Header: mobile menu ----
 {
   const btn = $<HTMLButtonElement>('#menu-btn');

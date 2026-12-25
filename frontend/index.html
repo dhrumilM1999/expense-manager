@@ -19,7 +19,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- use-credentials: the host only answers requests that carry its security cookie, and browsers
+         leave cookies out when they read this file. Without it nobody is offered the install. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
 
     <!-- Link previews (WhatsApp, Facebook, X, LinkedIn) -->
     <meta property="og:type" content="website" />
@@ -109,12 +111,14 @@
     <a href="#demo" class="lp-navlink">Demo</a>
     <a href="#whats-new" class="lp-navlink">What's new</a>
     <a href="#faq" class="lp-navlink">FAQ</a>
+    <a href="/login?install" data-install class="lp-btn-ghost hidden sm:inline-flex">Install app</a>
     <a href="/login" data-auth="login" class="lp-btn-ghost hidden sm:inline-flex">Log in</a>
     <a href="/register" data-auth="signup" class="lp-btn-brand">Start free</a>
     <button id="menu-btn" class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-ink/5" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
   </nav>
   <div id="menu" class="lp-menu">
     <a href="#how">How it works</a><a href="#features">Features</a><a href="#demo">Watch the demo</a><a href="#everything">Everything in Hisab</a><a href="#whats-new">What's new</a><a href="#faq">FAQ</a>
+    <a href="/login?install" data-install class="font-semibold text-brand">Install the app</a>
     <a href="/login" data-auth="login" class="font-semibold text-brand">Log in</a>
   </div>
 </header>
@@ -454,7 +458,7 @@
   <h2 class="lp-h2 text-center" data-reveal>Questions <span class="lp-em">people ask.</span></h2>
   <div class="mt-8 space-y-3" data-stagger>
 <details class="lp-faq"><summary>What is Hisab Ledger?</summary><p>It&#x27;s a money diary for your phone. You write down what you spend and what comes in, the way you would in a notebook, and Hisab keeps the balance of every bank account, your UPI Lite wallet and the cash in your pocket. It&#x27;s made for the way people in India actually pay.</p></details>
-<details class="lp-faq"><summary>Is it free?</summary><p>Yes, it&#x27;s free to sign up and use. There&#x27;s nothing to install either. It opens in your phone&#x27;s browser, and you can add it to your home screen so it feels like an app.</p></details>
+<details class="lp-faq"><summary>Is it free?</summary><p>Yes, it&#x27;s free to sign up and use. It opens in your browser, or you can tap Install app to put it on your phone or computer like any other app.</p></details>
 <details class="lp-faq"><summary>Do I have to link my bank account?</summary><p>No. Hisab never asks for your bank login, UPI PIN, card number or OTP, and it doesn&#x27;t read your SMS. You type the entries yourself, so it works with any bank, any UPI app and plain cash.</p></details>
 <details class="lp-faq"><summary>I took cash from the ATM. How do I track it?</summary><p>Tap Withdraw cash and pick the bank. The amount moves into your Cash Wallet. That isn&#x27;t spending, so it doesn&#x27;t count as an expense. When you pay cash for something, note it against the Cash Wallet and its balance comes down, just like the notes in your pocket.</p></details>
 <details class="lp-faq"><summary>Will it remind me about my light bill?</summary><p>Yes. Add a bill like Light bill, Gas bill or Mobile recharge once, with its due date and how often it repeats, and Hisab reminds you a few days before. You can also put your bills in Google Calendar or your phone&#x27;s calendar so the reminder comes even when the app is closed. Hisab doesn&#x27;t fetch the amount from your electricity board; you enter it.</p></details>

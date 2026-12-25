@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, Share, SquarePlus, X, Smartphone } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import { isIos, useInstall } from '@/lib/install';
@@ -6,9 +7,9 @@ import { isIos, useInstall } from '@/lib/install';
 const SNOOZE = 'em_install_snooze';
 const ASK_AGAIN_MS = 30 * 864e5;
 
-function useInstallAction() {
+function useInstallAction(openNow = false) {
   const { event, installed, install } = useInstall();
-  const [steps, setSteps] = useState(false);
+  const [steps, setSteps] = useState(openNow && !installed);
   const start = () => { if (event) install(); else setSteps(true); };
   const guide = (
     <Modal open={steps} onClose={() => setSteps(false)} title="Install Hisab">
@@ -18,18 +19,22 @@ function useInstallAction() {
           <li className="flex items-center gap-3"><span className="w-9 h-9 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0"><SquarePlus size={18} /></span><span>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>
           <li className="flex items-center gap-3"><span className="w-9 h-9 rounded-lg bg-brand text-white font-display text-lg flex items-center justify-center shrink-0">₹</span><span>Open <strong>Hisab</strong> from your home screen and log in once.</span></li>
         </ol>
+      ) : event ? (
+        <p className="text-sm">Hisab gets its own icon and opens in its own window, like any other app.</p>
       ) : (
-        <p className="text-sm">Open your browser's menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. If it isn't there, open this site in Chrome or Edge.</p>
+        <p className="text-sm">Open your browser's menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. If it isn't there, open this site in Chrome or Edge. Already installed it? Open <strong>Hisab</strong> from your apps.</p>
       )}
-      <button className="btn-primary w-full mt-5" onClick={() => setSteps(false)}>OK</button>
+      {event
+        ? <button className="btn-primary w-full mt-5" onClick={() => { setSteps(false); install(); }}><Download size={16} /> Install</button>
+        : <button className="btn-primary w-full mt-5" onClick={() => setSteps(false)}>OK</button>}
     </Modal>
   );
   return { event, installed, start, guide };
 }
 
-/** Settings → Install the app. Hidden once you're using the installed one. */
-export function InstallCard() {
-  const { installed, start, guide } = useInstallAction();
+/** Settings and the login page: Install the app. Hidden once you're using the installed one. */
+export function InstallCard({ openNow }: { openNow?: boolean }) {
+  const { installed, start, guide } = useInstallAction(openNow);
   if (installed) return null;
   return (
     <div className="card flex items-center gap-3">
@@ -41,6 +46,21 @@ export function InstallCard() {
       <button onClick={start} className="btn-primary"><Download size={15} /> Install</button>
       {guide}
     </div>
+  );
+}
+
+/** "Install app" in the side menu. */
+export function InstallMenuItem() {
+  const { installed, start, guide } = useInstallAction();
+  if (installed) return null;
+  return (
+    <>
+      <button type="button" onClick={start} className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-brand hover:bg-brand/10">
+        <Download size={18} strokeWidth={2} /> Install app
+      </button>
+      {/* The side menu is a moving panel; a window opened inside it would be stuck in there. */}
+      {createPortal(guide, document.body)}
+    </>
   );
 }
 

@@ -1,4 +1,5 @@
 import PasswordInput from '@/components/ui/PasswordInput';
+import { InstallCard } from '@/components/ui/InstallApp';
 import RememberMe from '@/components/ui/RememberMe';
 import { rememberDefault } from '@/lib/session';
 import { useForm } from 'react-hook-form';
@@ -18,7 +19,8 @@ type FormData = z.infer<typeof schema>;
 export default function Login() {
   const { login } = useAuthStore();
   const navigate = useNavigate();
-  const notice = (useLocation().state as { notice?: string } | null)?.notice;
+  const { state, search } = useLocation();
+  const notice = (state as { notice?: string } | null)?.notice;
   const [remember, setRemember] = useState(rememberDefault);
   const [serverError, setServerError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({ resolver: zodResolver(schema) });
@@ -69,6 +71,7 @@ export default function Login() {
           Don't have an account?{' '}
           <Link to="/register" className="text-brand font-medium hover:underline">Create one</Link>
         </p>
+        <div className="mt-6"><InstallCard openNow={new URLSearchParams(search).has('install')} /></div>
       </div>
     </div>
   );
