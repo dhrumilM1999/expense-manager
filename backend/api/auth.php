@@ -49,6 +49,10 @@ if (methodIs('POST') && $action === 'login') {
 
     $token = jwtEncode(['uid' => (int)$user['id']], JWT_TTL_SECONDS);
     unset($user['password_hash']);
+    try {
+        $db->prepare('UPDATE users SET last_login_at = NOW(), updated_at = updated_at WHERE id = ?')->execute([$user['id']]);
+    } catch (PDOException $e) { /* 007_superadmin.sql not run yet: logging in still works */ }
+    $user['is_superadmin'] = isSuperadmin((int)$user['id']);
     sendSuccess(['token' => $token, 'user' => $user]);
 }
 

@@ -105,5 +105,11 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    host: true, // also reachable from a phone on the same Wi-Fi: http://<this PC's IP>:5173
+    // The app calls /backend/api on its own address and this passes it on to Apache, so it works
+    // the same from this PC and from a phone (where "localhost" would mean the phone itself).
+    proxy: { '/backend': { target: 'http://127.0.0.1', rewrite: (p) => '/expense-manager' + p } },
+  },
 })

@@ -76,6 +76,15 @@
   }
   input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }
   input.input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.6; }
+  /* The date box inside DateInput: the outer control draws the border, the date sits in the middle. */
+  input.input.date-step { @apply flex-1 w-0 min-w-0 border-0 rounded-none bg-transparent !px-0.5 sm:!px-1.5 focus:ring-0; text-align: center; justify-content: center; border-inline: 1px solid rgb(var(--color-line)); }
+  input.input.date-step::-webkit-date-and-time-value { text-align: center; }
+  /* Narrow phones: tighter digits (not smaller ones: iOS zooms the page on text under 16px). */
+  @media (max-width: 399px) { input.input.date-step { letter-spacing: -0.045em; padding-inline: 0 !important; } }
+  /* Very narrow phones: a smaller date, so the whole of it stays visible. */
+  @media (max-width: 349px) { input.input.date-step { font-size: 0.7rem; } }
+  /* On touch screens a tap anywhere on the date opens the picker, so its little icon only takes room. */
+  @media (pointer: coarse) { input.input.date-step::-webkit-calendar-picker-indicator { display: none; } }
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }

@@ -18,6 +18,7 @@ import Analytics from '@/pages/Analytics';
 import Settings from '@/pages/Settings';
 import WhatsNew from '@/pages/WhatsNew';
 import Udhaar from '@/pages/Udhaar';
+import Users from '@/pages/Users';
 import UpdateNotice from '@/components/ui/UpdateNotice';
 import { useAuthStore } from '@/store/authStore';
 import { useFeatures, Feature } from '@/store/featureStore';
@@ -39,6 +40,12 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
   const { token } = useAuthStore();
   if (!token) return <Navigate to="/login" replace />;
   return children;
+}
+
+/** The Users page, for the superadmin only (the server enforces it too). */
+function SuperadminRoute({ children }: { children: JSX.Element }) {
+  const user = useAuthStore((s) => s.user);
+  return user?.is_superadmin ? children : <Navigate to="/dashboard" replace />;
 }
 
 export default function App() {
@@ -73,6 +80,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="users" element={<SuperadminRoute><Users /></SuperadminRoute>} />
         <Route path="whats-new" element={<WhatsNew />} />
         <Route path="udhaar" element={<FeatureRoute feature="udhaar"><Udhaar /></FeatureRoute>} />
       </Route>

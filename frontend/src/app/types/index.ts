@@ -7,6 +7,8 @@ export interface User {
   email: string;
   currency: string;
   theme: 'light' | 'dark';
+  /** Only decides whether the Users link shows; the server checks the role itself. */
+  is_superadmin?: boolean;
 }
 
 export interface Account {

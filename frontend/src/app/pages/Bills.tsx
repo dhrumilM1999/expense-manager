@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useEffect, useMemo, useState } from 'react';
 import AccountOptions from '@/components/ui/AccountOptions';
 import { api, apiErrorMessage } from '@/lib/api';
@@ -273,7 +274,7 @@ function BillForm({ existing, preset, accounts, onSaved, onCancel, guessCategory
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         <div>
           <label className="label">{existing ? 'Next due date' : 'Due date'}</label>
-          <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} required />
+          <DateInput label="Due date" value={due} onChange={setDue} required />
         </div>
         <div>
           <label className="label">Repeat</label>
@@ -341,7 +342,7 @@ function PayForm({ bill, accounts, onPaid, onCancel }: {
         </div>
         <div>
           <label className="label">Paid on</label>
-          <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <DateInput label="Paid on" value={date} onChange={setDate} />
         </div>
       </div>
       <div>

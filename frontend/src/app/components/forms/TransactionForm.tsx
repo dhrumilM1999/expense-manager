@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useForm } from 'react-hook-form';
 import AccountOptions from '@/components/ui/AccountOptions';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -150,7 +151,7 @@ export default function TransactionForm({
         </div>
         <div>
           <label className="label">Date</label>
-          <input className="input" type="date" {...register('txn_date')} />
+          <DateInput value={watch('txn_date') ?? ''} onChange={(v) => setValue('txn_date', v, { shouldValidate: true })} />
           {errors.txn_date && <p className="text-xs text-expense mt-1">{errors.txn_date.message}</p>}
         </div>
       </div>

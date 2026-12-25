@@ -82,6 +82,29 @@ function requireAuth(): int
     return (int) $payload['uid'];
 }
 
+/**
+ * True if this user is a superadmin. Always read from the database, never from the token or the
+ * request, so taking the role away works at once. False until 007_superadmin.sql has been run.
+ */
+function isSuperadmin(int $userId): bool
+{
+    try {
+        $stmt = getDb()->prepare('SELECT is_superadmin FROM users WHERE id = ?');
+        $stmt->execute([$userId]);
+        return (int)$stmt->fetchColumn() === 1;
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/** Like requireAuth(), but only lets a superadmin through. */
+function requireSuperadmin(): int
+{
+    $userId = requireAuth();
+    if (!isSuperadmin($userId)) sendError('Only the superadmin can open this.', 403);
+    return $userId;
+}
+
 /** Basic string sanitizer for values that get echoed back / stored. */
 function cleanStr(?string $val, int $maxLen = 255): ?string
 {

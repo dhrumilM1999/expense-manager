@@ -67,8 +67,12 @@ configDefault('APP_URL', 'http://localhost:5173');
 // Only needed when the frontend is on a different site than the API (local dev: Vite on :5173).
 // APP_URL is always allowed. Add more in local.php with define('EXTRA_ORIGINS', [...]).
 configDefault('EXTRA_ORIGINS', []);
+// The dev addresses (this PC, and its Wi-Fi/LAN address for testing on a phone) only count while
+// APP_URL is a local one, so the live site never allows them.
+$devOrigins = preg_match('#^http://(localhost|127\.0\.0\.1|192\.168\.)#', APP_URL)
+    ? ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://192.168.1.50:5173'] : [];
 define('ALLOWED_ORIGINS', array_values(array_unique(array_merge(
-    ['http://localhost:5173', 'http://127.0.0.1:5173', rtrim(APP_URL, '/')],
+    $devOrigins, [rtrim(APP_URL, '/')],
     (array) EXTRA_ORIGINS
 ))));
 

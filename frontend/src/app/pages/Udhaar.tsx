@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { Plus, ArrowUpRight, ArrowDownLeft, MessageCircle, ChevronDown, Trash2, HandCoins } from 'lucide-react';
@@ -250,7 +251,7 @@ function MoveForm({ move, accounts, defaultAccountId, onClose, onSaved }: {
           </div>
           <div>
             <label className="label">Date</label>
-            <input type="date" className="input" value={date} max={todayStr()} onChange={(e) => setDate(e.target.value || todayStr())} />
+            <DateInput value={date} max={todayStr()} onChange={(v) => setDate(v || todayStr())} />
           </div>
         </div>
         <div>

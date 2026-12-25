@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
@@ -382,8 +383,8 @@ export default function Transactions() {
 
           {filters.period === 'custom' && (
             <div className="grid grid-cols-2 gap-1.5">
-              <input type="date" className="input py-1.5" value={filters.from} onChange={(e) => set({ from: e.target.value })} aria-label="From date" />
-              <input type="date" className="input py-1.5" value={filters.to} onChange={(e) => set({ to: e.target.value })} aria-label="To date" />
+              <DateInput label="From date" inputClassName="py-1.5" value={filters.from} onChange={(v) => set({ from: v })} />
+              <DateInput label="To date" inputClassName="py-1.5" value={filters.to} onChange={(v) => set({ to: v })} />
             </div>
           )}
 
@@ -668,8 +669,8 @@ function QuickEntry({ defaultAccountId, onAdded }: { defaultAccountId?: number; 
   };
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-6 sm:grid-cols-[140px_150px_minmax(0,1fr)_130px_auto] gap-1.5 p-2 sm:p-3 border-b border-line bg-ink/[0.02]" aria-label="Quick entry">
-      <input type="date" className="input col-span-3 sm:col-span-1 min-w-0 !px-1.5 sm:!px-3 py-1.5" value={date} onChange={(e) => setDate(e.target.value)} required aria-label="Date" />
+    <form onSubmit={submit} className="grid grid-cols-6 sm:grid-cols-[195px_140px_minmax(0,1fr)_120px_auto] gap-1.5 p-2 sm:p-3 border-b border-line bg-ink/[0.02]" aria-label="Quick entry">
+      <DateInput className="col-span-3 sm:col-span-1" inputClassName="py-1.5" value={date} onChange={setDate} required />
       <select className="input col-span-3 sm:col-span-1 min-w-0 py-1.5" value={accountId} onChange={(e) => setAccountId(e.target.value)} required aria-label="Account">
         <AccountOptions accounts={active} />
       </select>

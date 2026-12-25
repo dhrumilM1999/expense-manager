@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { create } from 'zustand';
@@ -334,7 +335,7 @@ function Sheet({ initialKind, startVoice, onClose, onSaved }: { initialKind: Kin
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setDate(today)} className={chip(date === today)}>Today</button>
             <button type="button" onClick={() => setDate(yesterday)} className={chip(date === yesterday)}>Yesterday</button>
-            <input type="date" className="input !w-auto flex-1 min-w-0 py-1.5 !px-2" value={date} max={today} onChange={(e) => setDate(e.target.value || today)} aria-label="Date" />
+            <DateInput className="flex-1" inputClassName="py-1.5" value={date} max={today} onChange={(v) => setDate(v || today)} />
           </div>
 
           {error && <p className="text-sm text-expense bg-expense/10 rounded-lg px-3 py-2">{error}</p>}

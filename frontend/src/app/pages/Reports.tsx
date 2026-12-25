@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useEffect, useState } from 'react';
 import AccountOptions from '@/components/ui/AccountOptions';
 import { useAppStore } from '@/store/appStore';
@@ -89,8 +90,8 @@ export default function Reports() {
       </div>
 
       <div className="card grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 [&>div]:min-w-0">
-        <div><label className="label">From</label><input className="input" type="date" value={filters.date_from} onChange={(e) => setFilters((f) => ({ ...f, date_from: e.target.value }))} /></div>
-        <div><label className="label">To</label><input className="input" type="date" value={filters.date_to} onChange={(e) => setFilters((f) => ({ ...f, date_to: e.target.value }))} /></div>
+        <div><label className="label">From</label><DateInput label="From date" value={filters.date_from} onChange={(v) => setFilters((f) => ({ ...f, date_from: v }))} /></div>
+        <div><label className="label">To</label><DateInput label="To date" value={filters.date_to} onChange={(v) => setFilters((f) => ({ ...f, date_to: v }))} /></div>
         <div>
           <label className="label">Type</label>
           <select className="input" value={filters.type} onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}>

@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
@@ -60,7 +61,7 @@ export default function TransferForm({ existing, copyFrom, onSaved, onCancel }: 
         </div>
         <div>
           <label className="label">Date</label>
-          <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateInput value={date} onChange={setDate} required />
         </div>
       </div>
       <div>

@@ -1,3 +1,4 @@
+import DateInput from '@/components/ui/DateInput';
 import { useForm } from 'react-hook-form';
 import AccountOptions from '@/components/ui/AccountOptions';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -89,7 +90,7 @@ export default function Transfer() {
 
           <div>
             <label className="label">Date & Time</label>
-            <input className="input" type="datetime-local" {...register('txn_date')} />
+            <DateInput label="Date and time" withTime value={watch('txn_date') ?? ''} onChange={(v) => setValue('txn_date', v, { shouldValidate: true })} />
           </div>
           <div>
             <label className="label">Description</label>

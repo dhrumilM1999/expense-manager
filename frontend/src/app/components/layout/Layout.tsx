@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ArrowLeftRight, FolderKanban, Plus,
   Tags, Wallet, PiggyBank, FileBarChart, BarChart3, Settings, LogOut, Receipt, Menu,
-  Sun, Moon, Calculator, BellRing, HandCoins,
+  Sun, Moon, Calculator, BellRing, HandCoins, Users,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -15,7 +15,7 @@ import { useLockScroll } from '@/lib/viewport';
 import { useFeatures, Feature } from '@/store/featureStore';
 import { useBillStore, usePendingBills, notifyPendingBills } from '@/store/billStore';
 
-const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; feature?: Feature }[] = [
+const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; feature?: Feature; superadmin?: boolean }[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/transactions', label: 'Transactions', icon: Receipt },
   { to: '/bills', label: 'Upcoming Bills', icon: BellRing },
@@ -27,6 +27,7 @@ const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; fea
   { to: '/budgets', label: 'Budgets', icon: PiggyBank, feature: 'budgets' },
   { to: '/reports', label: 'Reports', icon: FileBarChart },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/users', label: 'Users', icon: Users, superadmin: true },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -97,7 +98,7 @@ export default function Layout() {
           >
             <Plus size={16} /> Add entry <kbd className="ml-1 text-[10px] font-mono opacity-70 border border-white/30 rounded px-1">N</kbd>
           </button>
-          {NAV.filter((n) => !n.feature || features[n.feature]).map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((n) => (!n.feature || features[n.feature]) && (!n.superadmin || user?.is_superadmin)).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
