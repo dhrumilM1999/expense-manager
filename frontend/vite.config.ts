@@ -2,6 +2,7 @@ import { defineConfig, Plugin, Connect } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import fs from 'fs'
+import { createHash } from 'crypto'
 
 /**
  * Two separate pages are built from this folder:
@@ -33,6 +34,26 @@ function releaseFiles(): Plugin {
         source: JSON.stringify({ entry: entry?.fileName ?? '', built: new Date().toISOString(), ...changelog[0] }, null, 2),
       })
       this.emitFile({ type: 'asset', fileName: 'changelog.json', source: JSON.stringify(changelog, null, 2) })
+    },
+  }
+}
+
+/**
+ * Writes /sw.js (from src/pwa/sw.js) with the list of files the installed app needs to open
+ * without internet. A new build gives a new list, which makes browsers fetch the new version.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const app = Object.values(bundle).find((c) => c.type === 'chunk' && c.isEntry && c.name === 'app')
+      if (!app || app.type !== 'chunk') this.error('service-worker: app entry not found')
+      const css = Object.keys(bundle).filter((f) => /^assets\/app-.*\.css$/.test(f))
+      const files = ['app.html', app.fileName, ...app.imports, ...css, 'manifest.webmanifest', 'favicon.svg', 'icon-192.png'].map((f) => '/' + f)
+      const source = fs.readFileSync(path.resolve(__dirname, 'src/pwa/sw.js'), 'utf8')
+      const build = createHash('sha256').update(source + files.join() + fs.readFileSync(path.resolve(__dirname, 'app.html'), 'utf8')).digest('hex').slice(0, 12)
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: source.replace('__BUILD__', build).replace('__PRECACHE__', JSON.stringify(files)) })
     },
   }
 }
@@ -93,7 +114,7 @@ function pageRoutes(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), homePage(), releaseFiles(), pageRoutes()],
+  plugins: [react(), homePage(), releaseFiles(), serviceWorker(), pageRoutes()],
   resolve: {
     alias: { '@': path.resolve(__dirname, './src/app') },
   },

@@ -13,7 +13,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 // (Signed-in visitors and home-screen launches are sent to /dashboard by the inline script in
 // index.html, before anything is drawn. With ?home they stay; offer the dashboard then.)
 // ---- Signed in on this tab? Offer the dashboard instead of "Log in". ----
-if (sessionStorage.getItem('em_token')) {
+if (sessionStorage.getItem('em_token') || localStorage.getItem('em_token')) {
   $$<HTMLAnchorElement>('[data-auth="login"]').forEach((a) => { a.href = '/dashboard'; a.textContent = 'Open dashboard'; });
   $$<HTMLAnchorElement>('[data-auth="signup"]').forEach((a) => { a.href = '/dashboard'; a.textContent = 'Open app'; });
 }

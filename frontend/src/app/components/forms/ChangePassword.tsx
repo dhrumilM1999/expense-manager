@@ -1,3 +1,4 @@
+import { isRemembered } from '@/lib/session';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function ChangePassword() {
     if (next !== confirm) { setError("The two new passwords don't match."); return; }
     setSaving(true); setError(null);
     try {
-      const { data } = await api.put('/auth.php?action=password', { current_password: current, new_password: next });
+      const { data } = await api.put('/auth.php?action=password', { current_password: current, new_password: next, remember: isRemembered() });
       setToken(data.token);
       reset(); setOpen(false); setDone(true);
     } catch (err) {

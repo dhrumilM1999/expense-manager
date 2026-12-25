@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.2",
+    "date": "2026-12-25",
+    "major": false,
+    "title": "Hisab on your home screen",
+    "notes": [
+      "Install Hisab: Settings → Install the app. It opens full screen, like any other app.",
+      "Keep me signed in: tick it when you log in and stay logged in for 30 days on that device.",
+      "No internet? With Keep me signed in on, the app still opens and shows your last saved balances and entries."
+    ]
+  },
+  {
     "version": "2.1",
     "date": "2026-12-25",
     "major": true,

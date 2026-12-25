@@ -1,7 +1,8 @@
 {
+  "id": "/",
   "name": "Hisab Ledger",
   "short_name": "Hisab",
-  "description": "Your daily hisab — bank, UPI Lite and cash in one simple ledger.",
+  "description": "Your daily hisab: bank, UPI Lite, cash and udhaar in one simple ledger.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
@@ -16,13 +17,20 @@
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -60,6 +68,36 @@
           "sizes": "192x192"
         }
       ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/img/v4/dashboard.webp",
+      "sizes": "720x1469",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Every balance, and what you spent today"
+    },
+    {
+      "src": "/img/v4/voice.webp",
+      "sizes": "720x1469",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Say it: \"petrol 500 UPI Lite\""
+    },
+    {
+      "src": "/img/v4/udhaar.webp",
+      "sizes": "720x1469",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Who owes whom"
+    },
+    {
+      "src": "/img/v4/desktop.webp",
+      "sizes": "1600x1000",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "The whole month on the big screen"
     }
   ]
 }

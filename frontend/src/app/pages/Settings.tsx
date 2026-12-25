@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import ChangePassword from '@/components/forms/ChangePassword';
 import DeleteMyAccount from '@/components/forms/DeleteMyAccount';
+import { InstallCard } from '@/components/ui/InstallApp';
 import AppLockSettings from '@/components/forms/AppLockSettings';
 
 const FEATURE_LIST: { key: Feature; label: string; hint: string }[] = [
@@ -171,6 +172,8 @@ export default function Settings() {
           ))}
         </div>
       </div>
+
+      <InstallCard />
 
       <AppLockSettings />
 

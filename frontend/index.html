@@ -81,12 +81,12 @@
 
     <!--FAQ-JSONLD-->
     <script>
-      // Signed in on this tab (or opened from an old home-screen icon)? Go straight to the app.
+      // Signed in (or opened from an old home-screen icon)? Go straight to the app.
       // Add ?home to the address to see this page anyway.
       (function () {
         var q = location.search;
         if (/[?&]home\b/.test(q)) return;
-        if (sessionStorage.getItem('em_token') || /[?&]quickadd=/.test(q) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+        if (sessionStorage.getItem('em_token') || localStorage.getItem('em_token') || /[?&]quickadd=/.test(q) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
           location.replace('/dashboard' + (/[?&]quickadd=/.test(q) ? q : ''));
         }
       })();

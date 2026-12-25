@@ -1,3 +1,4 @@
+import { getToken } from '@/lib/session';
 import DateInput from '@/components/ui/DateInput';
 import { useEffect, useState } from 'react';
 import AccountOptions from '@/components/ui/AccountOptions';
@@ -40,7 +41,7 @@ export default function Reports() {
 
   useEffect(() => { runReport(); /* eslint-disable-next-line */ }, []);
 
-  const token = sessionStorage.getItem('em_token');
+  const token = getToken();
 
   const downloadCsv = async (format: 'csv' | 'excel') => {
     const params = new URLSearchParams({ ...activeParams(), format });

@@ -58,6 +58,7 @@ function resolveJwtSecret(): string
 }
 if (!defined('JWT_SECRET')) define('JWT_SECRET', resolveJwtSecret());
 define('JWT_TTL_SECONDS', 60 * 60 * 4);          // access token: 4 hours
+define('JWT_REMEMBER_TTL_SECONDS', 60 * 60 * 24 * 30); // "Keep me signed in": 30 days
 define('REFRESH_TTL_SECONDS', 60 * 60 * 24 * 30); // refresh token: 30 days
 
 // ---- Where the app is opened -----------------------------------------

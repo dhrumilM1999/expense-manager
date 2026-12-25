@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { User } from '@/types';
 import { api, apiErrorMessage } from '@/lib/api';
 import { useThemeStore } from '@/store/themeStore';
+import { clearSession, getToken, getUserRaw, replaceToken, storeSession } from '@/lib/session';
 
 /** Only adopt the account's saved theme if this browser has no local choice yet — avoids clobbering a preference the user just set on this device. */
 function adoptAccountTheme(user: User) {
@@ -15,8 +16,8 @@ interface AuthState {
   token: string | null;
   loading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember: boolean) => Promise<void>;
+  register: (name: string, email: string, password: string, remember: boolean) => Promise<void>;
   logout: () => void;
   /** Swap in a fresh token (e.g. after changing the password). */
   setToken: (token: string) => void;
@@ -27,12 +28,11 @@ function isValidSession(token: unknown, user: unknown): boolean {
   return typeof token === 'string' && token.length > 20 && !!user && typeof user === 'object' && 'id' in (user as object);
 }
 
-function saveSession(data: any) {
+function saveSession(data: any, remember: boolean) {
   if (!isValidSession(data?.token, data?.user)) {
     throw new Error('The server sent an unexpected reply. Please reload the page and try again.');
   }
-  sessionStorage.setItem('em_token', data.token);
-  sessionStorage.setItem('em_user', JSON.stringify(data.user));
+  storeSession(data.token, data.user, remember);
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -42,8 +42,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   error: null,
 
   hydrate: () => {
-    const token = sessionStorage.getItem('em_token');
-    const userRaw = sessionStorage.getItem('em_user');
+    const token = getToken();
+    const userRaw = getUserRaw();
     if (!token || !userRaw) return;
     try {
       const user = JSON.parse(userRaw);
@@ -52,16 +52,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ token, user });
     } catch {
       // Broken saved login (e.g. "undefined" from a bad server reply) — clear it and show the login page.
-      sessionStorage.removeItem('em_token');
-      sessionStorage.removeItem('em_user');
+      clearSession();
     }
   },
 
-  login: async (email, password) => {
+  login: async (email, password, remember) => {
     set({ loading: true, error: null });
     try {
-      const { data } = await api.post('/auth.php?action=login', { email, password });
-      saveSession(data);
+      const { data } = await api.post('/auth.php?action=login', { email, password, remember });
+      saveSession(data, remember);
       adoptAccountTheme(data.user);
       set({ user: data.user, token: data.token, loading: false });
     } catch (err) {
@@ -70,11 +69,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  register: async (name, email, password) => {
+  register: async (name, email, password, remember) => {
     set({ loading: true, error: null });
     try {
-      const { data } = await api.post('/auth.php?action=register', { name, email, password });
-      saveSession(data);
+      const { data } = await api.post('/auth.php?action=register', { name, email, password, remember });
+      saveSession(data, remember);
       adoptAccountTheme(data.user);
       set({ user: data.user, token: data.token, loading: false });
     } catch (err) {
@@ -84,13 +83,17 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   setToken: (token) => {
-    sessionStorage.setItem('em_token', token);
+    replaceToken(token);
     set({ token });
   },
 
   logout: () => {
-    sessionStorage.removeItem('em_token');
-    sessionStorage.removeItem('em_user');
+    clearSession();
     set({ user: null, token: null });
   },
 }));
+
+// Logged out in another tab: log out here too (a remembered login is shared by all tabs).
+window.addEventListener('storage', (e) => {
+  if (e.key === 'em_token' && !e.newValue && !getToken() && useAuthStore.getState().token) useAuthStore.setState({ user: null, token: null });
+});

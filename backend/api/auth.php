@@ -30,7 +30,7 @@ if (methodIs('POST') && $action === 'register') {
 
     seedDefaults($db, $userId);
 
-    $token = jwtEncode(['uid' => $userId], JWT_TTL_SECONDS);
+    $token = jwtEncode(['uid' => $userId], loginTtl($body));
     sendSuccess(['token' => $token, 'user' => ['id' => $userId, 'name' => $name, 'email' => $email, 'currency' => 'INR', 'theme' => 'light']], 201);
 }
 
@@ -47,7 +47,7 @@ if (methodIs('POST') && $action === 'login') {
         sendError('Invalid email or password.', 401);
     }
 
-    $token = jwtEncode(['uid' => (int)$user['id']], JWT_TTL_SECONDS);
+    $token = jwtEncode(['uid' => (int)$user['id']], loginTtl($body));
     unset($user['password_hash']);
     try {
         $db->prepare('UPDATE users SET last_login_at = NOW(), updated_at = updated_at WHERE id = ?')->execute([$user['id']]);
@@ -183,7 +183,7 @@ if (methodIs('PUT') && $action === 'password') {
     $db->prepare('UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?')
        ->execute([password_hash($new, PASSWORD_BCRYPT), gmdate('Y-m-d H:i:s', $changedAt), $userId]);
     $db->prepare('DELETE FROM refresh_tokens WHERE user_id = ?')->execute([$userId]);
-    sendSuccess(['token' => jwtEncode(['uid' => $userId], JWT_TTL_SECONDS), 'message' => 'Password changed.']);
+    sendSuccess(['token' => jwtEncode(['uid' => $userId], loginTtl($body)), 'message' => 'Password changed.']);
 }
 
 // ---------------------------------------------------------------
@@ -223,6 +223,12 @@ if (methodIs('POST') && $action === 'delete_account') {
 sendError('Unknown auth action', 404);
 
 /** Give every new user a working starter set of groups/categories/accounts. */
+/** How long a login lasts: 4 hours, or 30 days with "Keep me signed in". */
+function loginTtl(array $body): int
+{
+    return ($body['remember'] ?? false) === true ? JWT_REMEMBER_TTL_SECONDS : JWT_TTL_SECONDS;
+}
+
 function seedDefaults(PDO $db, int $userId): void
 {
     $groups = [

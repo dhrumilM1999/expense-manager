@@ -1,3 +1,5 @@
+import RememberMe from '@/components/ui/RememberMe';
+import { rememberDefault } from '@/lib/session';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,13 +18,14 @@ export default function Login() {
   const { login } = useAuthStore();
   const navigate = useNavigate();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
+  const [remember, setRemember] = useState(rememberDefault);
   const [serverError, setServerError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data: FormData) => {
     setServerError(null);
     try {
-      await login(data.email, data.password);
+      await login(data.email, data.password, remember);
       navigate('/dashboard');
     } catch (err) {
       setServerError(apiErrorMessage(err, 'Could not log in.'));
@@ -54,6 +57,7 @@ export default function Login() {
               <input className="input" type="password" placeholder="••••••••" {...register('password')} />
               {errors.password && <p className="text-xs text-expense mt-1">{errors.password.message}</p>}
             </div>
+            <RememberMe checked={remember} onChange={setRemember} />
             {serverError && <p className="text-sm text-expense bg-expense/10 rounded-lg px-3 py-2">{serverError}</p>}
             <button className="btn-primary w-full" disabled={isSubmitting} type="submit">
               {isSubmitting ? 'Logging in…' : 'Log in'}

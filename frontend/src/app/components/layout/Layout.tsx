@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ArrowLeftRight, FolderKanban, Plus,
   Tags, Wallet, PiggyBank, FileBarChart, BarChart3, Settings, LogOut, Receipt, Menu,
@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import MiniCalculator from '@/components/ui/MiniCalculator';
 import QuickAdd, { useQuickAdd } from '@/components/forms/QuickAdd';
+import OfflineBar from '@/components/ui/OfflineBar';
+import { InstallBanner } from '@/components/ui/InstallApp';
 import AppLock from '@/components/ui/AppLock';
 import { useLockScroll } from '@/lib/viewport';
 import { useFeatures, Feature } from '@/store/featureStore';
@@ -40,6 +42,7 @@ export default function Layout() {
   const { user, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const features = useFeatures();
@@ -164,6 +167,8 @@ export default function Layout() {
       {/* Main content — scrolls independently, sidebar stays put */}
       <div className="flex-1 min-w-0 lg:h-dvh lg:overflow-y-auto">
         <main className="px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:p-8 lg:pb-8 max-w-7xl mx-auto">
+          <OfflineBar />
+          {pathname === '/dashboard' && <InstallBanner />}
           <Outlet />
         </main>
       </div>

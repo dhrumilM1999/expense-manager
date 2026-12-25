@@ -1,11 +1,12 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
+import { clearSession, getToken, readOffline, saveForOffline } from '@/lib/session';
 
 export const API_URL = import.meta.env.VITE_API_URL || '/backend/api';
 
 export const api = axios.create({ baseURL: API_URL });
 
 api.interceptors.request.use((config) => {
-  const token = useAuthToken();
+  const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -32,12 +33,17 @@ api.interceptors.response.use(
         response: { ...res, data: { message: 'The server is doing a quick security check. The page will reload — then please try again.' } },
       }));
     }
+    // Keep the last reply of each screen, so the installed app still shows your balances offline.
+    if (res.config.method === 'get') void saveForOffline(axios.getUri(res.config), res.data, getToken());
     return res;
   },
-  (err) => {
+  async (err) => {
+    if (!err?.response && err?.config?.method === 'get' && err?.code !== 'ERR_CANCELED') {
+      const saved = await readOffline(axios.getUri(err.config));
+      if (saved !== undefined) return { data: saved, status: 200, statusText: 'offline copy', headers: {}, config: err.config } as AxiosResponse;
+    }
     if (err?.response?.status === 401) {
-      sessionStorage.removeItem('em_token');
-      sessionStorage.removeItem('em_user');
+      clearSession();
       if (!location.pathname.startsWith('/login')) {
         location.href = '/login';
       }
@@ -46,15 +52,14 @@ api.interceptors.response.use(
   }
 );
 
-// Token kept in memory + sessionStorage (not localStorage) is fine here since this
-// is a real deployed app (not a Claude.ai artifact) served from your own domain.
-function useAuthToken(): string | null {
-  return sessionStorage.getItem('em_token');
-}
-
 export function apiErrorMessage(err: unknown, fallback = 'Something went wrong.'): string {
   if (axios.isAxiosError(err)) {
-    return (err.response?.data as any)?.message || fallback;
+    if (!err.response) {
+      return navigator.onLine
+        ? "Couldn't reach the server. Check your internet, and check the list before trying again."
+        : (err.config?.method === 'get' ? "You're offline, and this page hasn't been saved on this device yet." : "You're offline, so this wasn't saved. Try again once you're back online.");
+    }
+    return (err.response.data as any)?.message || fallback;
   }
   return fallback;
 }
