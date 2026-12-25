@@ -134,6 +134,10 @@ def connect(cfg: configparser.SectionProxy) -> ftplib.FTP:
 
 
 def main(argv=None, remote_factory=None):
+    # Some Windows consoles can't print arrows or dashes; show a ? instead of crashing.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='replace')
     ap = argparse.ArgumentParser(description='Upload the app to the live site over FTP.')
     ap.add_argument('--dry-run', action='store_true', help='show what would change, upload nothing')
     ap.add_argument('--no-build', action='store_true', help='skip building; upload deploy/upload as it is')
