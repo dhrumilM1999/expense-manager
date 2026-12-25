@@ -39,16 +39,18 @@ if (methodIs('POST') && $action === 'login') {
     $email = strtolower(trim($body['email'] ?? ''));
     $password = (string)($body['password'] ?? '');
 
-    $stmt = $db->prepare('SELECT id, name, email, password_hash, currency, theme FROM users WHERE email = ?');
+    $stmt = $db->prepare('SELECT * FROM users WHERE email = ?');
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
         sendError('Invalid email or password.', 401);
     }
+    // Only after the password is right, so strangers can't find out who is blocked.
+    if ((int)($user['is_blocked'] ?? 0) === 1) sendError(BLOCKED_MESSAGE, 403);
 
     $token = jwtEncode(['uid' => (int)$user['id']], loginTtl($body));
-    unset($user['password_hash']);
+    $user = array_intersect_key($user, array_flip(['id', 'name', 'email', 'currency', 'theme']));
     try {
         $db->prepare('UPDATE users SET last_login_at = NOW(), updated_at = updated_at WHERE id = ?')->execute([$user['id']]);
     } catch (PDOException $e) { /* 007_superadmin.sql not run yet: logging in still works */ }
@@ -62,6 +64,7 @@ if (methodIs('GET') && $action === 'me') {
     $stmt->execute([$userId]);
     $user = $stmt->fetch();
     if (!$user) sendError('User not found', 404);
+    $user['is_superadmin'] = isSuperadmin($userId);
     sendSuccess(['user' => $user]);
 }
 

@@ -39,11 +39,11 @@ export default function ResetPassword() {
           <form onSubmit={submit} className="space-y-4">
             <div>
               <label className="label">New password</label>
-              <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" autoFocus />
+              <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" autoFocus />
             </div>
             <div>
               <label className="label">Confirm new password</label>
-              <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" />
+              <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" />
             </div>
             {error && <p className="text-sm text-expense bg-expense/10 rounded-lg px-3 py-2">{error}</p>}
             <button className="btn-primary w-full" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save new password'}</button>

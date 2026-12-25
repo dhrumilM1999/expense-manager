@@ -42,10 +42,17 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
   return children;
 }
 
-/** The Users page, for the superadmin only (the server enforces it too). */
+/** The Superadmin page (the server enforces the role too). Says why when you can't open it. */
 function SuperadminRoute({ children }: { children: JSX.Element }) {
-  const user = useAuthStore((s) => s.user);
-  return user?.is_superadmin ? children : <Navigate to="/dashboard" replace />;
+  const { user, checked } = useAuthStore();
+  if (user?.is_superadmin) return children;
+  if (!checked) return <p className="text-sm text-muted">Checking…</p>;
+  return (
+    <div className="card max-w-md">
+      <h1 className="font-display text-lg font-semibold">Only for the superadmin</h1>
+      <p className="text-sm text-muted mt-1">You're logged in as {user?.email}, which isn't a superadmin account.</p>
+    </div>
+  );
 }
 
 export default function App() {

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { User } from '@/types';
 import { api, apiErrorMessage } from '@/lib/api';
 import { useThemeStore } from '@/store/themeStore';
-import { clearSession, getToken, getUserRaw, replaceToken, storeSession } from '@/lib/session';
+import { clearSession, getToken, getUserRaw, replaceToken, replaceUser, storeSession } from '@/lib/session';
 
 /** Only adopt the account's saved theme if this browser has no local choice yet — avoids clobbering a preference the user just set on this device. */
 function adoptAccountTheme(user: User) {
@@ -15,6 +15,8 @@ interface AuthState {
   user: User | null;
   token: string | null;
   loading: boolean;
+  /** The profile has been checked with the server since the app opened. */
+  checked: boolean;
   error: string | null;
   login: (email: string, password: string, remember: boolean) => Promise<void>;
   register: (name: string, email: string, password: string, remember: boolean) => Promise<void>;
@@ -22,6 +24,8 @@ interface AuthState {
   /** Swap in a fresh token (e.g. after changing the password). */
   setToken: (token: string) => void;
   hydrate: () => void;
+  /** Pick up changes made after logging in, such as being made superadmin. */
+  refreshUser: () => Promise<void>;
 }
 
 function isValidSession(token: unknown, user: unknown): boolean {
@@ -35,10 +39,11 @@ function saveSession(data: any, remember: boolean) {
   storeSession(data.token, data.user, remember);
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: null,
   loading: false,
+  checked: false,
   error: null,
 
   hydrate: () => {
@@ -80,6 +85,20 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ loading: false, error: err instanceof Error && err.message.startsWith('The server') ? err.message : apiErrorMessage(err, 'Could not create account.') });
       throw err;
     }
+  },
+
+  refreshUser: async () => {
+    const token = getToken();
+    if (!token) return;
+    try {
+      const { data } = await api.get('/auth.php?action=me');
+      const { user } = get();
+      // Logged out or switched account meanwhile: drop the reply.
+      if (getToken() !== token || !user || Number(data?.user?.id) !== Number(user.id)) return;
+      const next: User = { ...user, name: data.user.name, email: data.user.email, is_superadmin: data.user.is_superadmin === true };
+      replaceUser(next);
+      set({ user: next });
+    } catch { /* offline or busy server: keep what we have */ } finally { set({ checked: true }); }
   },
 
   setToken: (token) => {

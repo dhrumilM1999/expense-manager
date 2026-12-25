@@ -55,6 +55,8 @@
   .input {
     @apply w-full rounded-lg sm:rounded-xl border border-line bg-surface px-2.5 sm:px-3 py-2 text-base sm:text-sm text-ink placeholder:text-muted focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-colors;
   }
+  /* Edge draws its own eye in password boxes; PasswordInput has ours. */
+  input::-ms-reveal, input::-ms-clear { display: none; }
   .label { @apply text-xs font-medium text-muted mb-1 block; }
 
   /* iPhone Safari draws its own grey, glossy dropdowns and squashed date boxes — use ours. */

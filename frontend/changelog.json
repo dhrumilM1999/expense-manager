@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.3",
+    "date": "2026-12-25",
+    "major": false,
+    "title": "See your password as you type",
+    "notes": [
+      "Tap the eye in any password box to check what you typed."
+    ]
+  },
+  {
     "version": "2.2",
     "date": "2026-12-25",
     "major": false,

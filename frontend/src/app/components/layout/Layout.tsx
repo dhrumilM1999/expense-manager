@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ArrowLeftRight, FolderKanban, Plus,
   Tags, Wallet, PiggyBank, FileBarChart, BarChart3, Settings, LogOut, Receipt, Menu,
-  Sun, Moon, Calculator, BellRing, HandCoins, Users,
+  Sun, Moon, Calculator, BellRing, HandCoins, ShieldCheck,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
@@ -29,7 +29,7 @@ const NAV: { to: string; label: string; icon: typeof Receipt; end?: boolean; fea
   { to: '/budgets', label: 'Budgets', icon: PiggyBank, feature: 'budgets' },
   { to: '/reports', label: 'Reports', icon: FileBarChart },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/users', label: 'Users', icon: Users, superadmin: true },
+  { to: '/users', label: 'Superadmin', icon: ShieldCheck, superadmin: true },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -39,7 +39,7 @@ const TAB_BAR = [
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, refreshUser } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -67,6 +67,14 @@ export default function Layout() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [openQuickAdd]);
+
+  // The saved login can be weeks old: ask the server for the current name and role.
+  useEffect(() => {
+    const check = () => { if (document.visibilityState === 'visible') void refreshUser(); };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [refreshUser]);
 
   // Check bills on load, every 30 minutes, and whenever the tab comes back into view,
   // so due/overdue bills raise a browser notification (once per bill per day).

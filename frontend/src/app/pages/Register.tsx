@@ -1,3 +1,4 @@
+import PasswordInput from '@/components/ui/PasswordInput';
 import RememberMe from '@/components/ui/RememberMe';
 import { rememberDefault } from '@/lib/session';
 import { useForm } from 'react-hook-form';
@@ -54,8 +55,8 @@ export default function Register() {
               {errors.email && <p className="text-xs text-expense mt-1">{errors.email.message}</p>}
             </div>
             <div>
-              <label className="label">Password</label>
-              <input className="input" type="password" placeholder="At least 8 characters" {...register('password')} />
+              <label className="label" htmlFor="password">Password</label>
+              <PasswordInput id="password" autoComplete="new-password" placeholder="At least 8 characters" {...register('password')} />
               {errors.password && <p className="text-xs text-expense mt-1">{errors.password.message}</p>}
             </div>
             <RememberMe checked={remember} onChange={setRemember} />

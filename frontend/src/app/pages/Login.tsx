@@ -1,3 +1,4 @@
+import PasswordInput from '@/components/ui/PasswordInput';
 import RememberMe from '@/components/ui/RememberMe';
 import { rememberDefault } from '@/lib/session';
 import { useForm } from 'react-hook-form';
@@ -51,10 +52,10 @@ export default function Login() {
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="label">Password</label>
+                <label className="label" htmlFor="password">Password</label>
                 <Link to="/forgot-password" className="text-xs text-brand font-medium hover:underline mb-1">Forgot password?</Link>
               </div>
-              <input className="input" type="password" placeholder="••••••••" {...register('password')} />
+              <PasswordInput id="password" autoComplete="current-password" {...register('password')} />
               {errors.password && <p className="text-xs text-expense mt-1">{errors.password.message}</p>}
             </div>
             <RememberMe checked={remember} onChange={setRemember} />

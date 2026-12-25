@@ -46,17 +46,17 @@ export default function ChangePassword() {
         <form onSubmit={submit} className="space-y-3 mt-3">
           <div>
             <label className="label">Current password</label>
-            <PasswordInput value={current} onChange={setCurrent} autoComplete="current-password" autoFocus />
+            <PasswordInput value={current} onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" autoFocus />
             <Link to="/forgot-password" className="text-xs text-brand hover:underline">Forgot it?</Link>
           </div>
           <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
             <div>
               <label className="label">New password</label>
-              <PasswordInput value={next} onChange={setNext} autoComplete="new-password" />
+              <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} required autoComplete="new-password" />
             </div>
             <div>
               <label className="label">Confirm new password</label>
-              <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" />
+              <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password" />
             </div>
           </div>
           {error && <p className="text-sm text-expense bg-expense/10 rounded-lg px-3 py-2">{error}</p>}

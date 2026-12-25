@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore } from '@/store/themeStore';
-import { LogOut, User, CircleDollarSign, Sparkles, Sun, Moon, ToggleRight, Zap, Gift, ChevronRight } from 'lucide-react';
+import { LogOut, User, CircleDollarSign, Sparkles, Sun, Moon, ToggleRight, Zap, Gift, ChevronRight, ShieldCheck } from 'lucide-react';
 import { useFeatureStore, Feature } from '@/store/featureStore';
 import { useAppStore } from '@/store/appStore';
 import AccountOptions from '@/components/ui/AccountOptions';
@@ -100,6 +100,14 @@ export default function Settings() {
         </div>
         <p className="text-xs text-muted mt-2">Saved to your account, so it follows you when you sign in elsewhere.</p>
       </div>
+
+      {user?.is_superadmin && (
+        <Link to="/users" className="card flex items-center gap-3 hover:border-brand/40">
+          <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0"><ShieldCheck size={18} /></span>
+          <span className="flex-1 min-w-0"><span className="block font-medium">Superadmin</span><span className="block text-xs text-muted">See who uses Hisab, block someone, choose superadmins</span></span>
+          <ChevronRight size={17} className="text-muted" />
+        </Link>
+      )}
 
       <ChangePassword />
 

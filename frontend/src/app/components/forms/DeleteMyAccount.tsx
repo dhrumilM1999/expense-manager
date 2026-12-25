@@ -1,3 +1,4 @@
+import PasswordInput from '@/components/ui/PasswordInput';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
@@ -48,7 +49,7 @@ export default function DeleteMyAccount() {
           <p>Everything goes: all bank and wallet accounts, every entry, bill and receipt photo. <strong>There is no undo.</strong></p>
           <div>
             <label className="label" htmlFor="del-pass">Your password</label>
-            <input id="del-pass" type="password" className="input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput id="del-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <div>
             <label className="label" htmlFor="del-word">Type DELETE to confirm</label>

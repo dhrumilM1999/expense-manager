@@ -32,6 +32,7 @@ export function storeSession(token: string, user: unknown, remember: boolean) {
   s.setItem(TOKEN, token);
   s.setItem(USER, JSON.stringify(user));
 }
+export const replaceUser = (user: unknown) => home().setItem(USER, JSON.stringify(user));
 export const replaceToken = (token: string) => home().setItem(TOKEN, token);
 
 /** Log out: forget the login and the entries saved for offline viewing. */
