@@ -1,21 +1,24 @@
-# Single-page app on Apache: real files and the PHP API are served as-is; every other
-# path (/ledger, /transactions, /reset-password?token=…) loads index.html and React takes over.
+# Two pages live here:
+#   /            → index.html, the public home page (static)
+#   everything else that isn't a real file (/dashboard, /login, /transactions…) → app.html, the app
+# Real files and the PHP API are served as-is.
 Options -Indexes
+DirectoryIndex index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^backend/ - [L]
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
-  RewriteRule ^ index.html [L]
+  RewriteRule ^ app.html [L]
 </IfModule>
 
-# Always fetch a fresh index.html so updates show up; hashed assets can be cached for long.
+# Always fetch fresh pages and release files so updates show up; hashed assets can be cached for long.
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|version\.json|manifest\.webmanifest)$">
+  <FilesMatch "^(index\.html|app\.html|version\.json|changelog\.json|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\.(js|css|woff2?|svg|png|jpg|webp)$">
+  <FilesMatch "\.(js|css|woff2?|svg|png|jpg|webp|mp4)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>

@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
   name VARCHAR(100) NOT NULL,
-  type ENUM('cash','bank','credit_card','wallet','upi','other') NOT NULL DEFAULT 'cash',
+  type ENUM('cash','bank','credit_card','wallet','upi','other','person') NOT NULL DEFAULT 'cash',
   bank_group VARCHAR(60) NULL DEFAULT NULL,
   exclude_from_totals TINYINT(1) NOT NULL DEFAULT 0,
   opening_balance DECIMAL(14,2) NOT NULL DEFAULT 0,

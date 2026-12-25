@@ -1,0 +1,52 @@
+[
+  {
+    "version": "2.1",
+    "date": "2026-12-25",
+    "major": true,
+    "title": "Hisab 2.1: voice, udhaar and app lock",
+    "notes": [
+      "Voice entry: tap the mic in quick add and say \"chai 20 cash\". English, Hindi and Gujarati.",
+      "Udhaar: keep track of money you lent or borrowed, and send a polite WhatsApp reminder.",
+      "App lock: Settings → App lock asks for a 4-digit PIN on this device.",
+      "Share today's hisab on WhatsApp from the dashboard.",
+      "Delete an account you don't use (ones with entries are archived and can be restored).",
+      "Settings → What's new lists every update, and you can delete your Hisab account from Settings."
+    ]
+  },
+  {
+    "version": "2.0",
+    "date": "2026-12-25",
+    "major": true,
+    "title": "Hisab 2.0 is here",
+    "notes": [
+      "Quick add: tap + and note what you just spent in a few seconds, with Undo if you slip.",
+      "Cash wallet: one tap records an ATM withdrawal, so your app balance matches the notes in your pocket.",
+      "Spent today, this week and this month, right on the dashboard.",
+      "Ledger and Transactions are now one page, with a Day / Week / Month view.",
+      "Bills: one-tap Light bill, Gas bill, Mobile recharge and more.",
+      "Settings → Shortcuts: hide the buttons you don't use.",
+      "Smoother on iPhone: scrolling, dropdowns and the keyboard all behave now."
+    ]
+  },
+  {
+    "version": "1.2",
+    "date": "2026-12-10",
+    "major": false,
+    "title": "Better on phones",
+    "notes": [
+      "Every page was checked and fixed on small phone screens.",
+      "Login no longer breaks when the host shows its security check."
+    ]
+  },
+  {
+    "version": "1.1",
+    "date": "2026-12-06",
+    "major": true,
+    "title": "Bank sub-accounts, UPI Lite and bills",
+    "notes": [
+      "Group sub-accounts under one bank and see the bank total on top.",
+      "UPI Lite wallet with a one-tap top-up.",
+      "Upcoming bills with reminders, and forgot-password by email."
+    ]
+  }
+]

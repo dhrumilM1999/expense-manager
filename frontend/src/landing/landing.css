@@ -1,0 +1,237 @@
+/*
+ * Public home page styles (index.html). Separate from the app's CSS (src/app/index.css):
+ * this file is built with tailwind.landing.config.js, so it only contains what the home page uses.
+ */
+@config "../../tailwind.landing.config.js";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* The one place the home page's fonts are set. The files are bundled (see fonts.ts). */
+    --font-head: 'Bricolage Grotesque Variable', 'DM Sans Variable', system-ui, sans-serif;
+    --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --color-ink: 18 24 27;
+    --color-paper: 247 251 249;
+    --color-surface: 255 255 255;
+    --color-line: 226 232 229;
+    --color-muted: 92 104 110;
+    --brand: #0B6E4F;
+    --brand-ink: #08513A;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body { @apply bg-paper text-ink antialiased; font-family: var(--font-body); overflow-x: clip; }
+  ::selection { background: rgb(11 110 79 / .18); }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3 { font-family: var(--font-head); letter-spacing: -.02em; }
+  img, video { max-width: 100%; }
+}
+
+@layer components {
+  /* ---------- page background: soft mint / sea / saffron light ---------- */
+  .lp-sky {
+    position: absolute; inset: 0 0 auto 0; height: 1400px; z-index: -1; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(60rem 36rem at 12% -6%, #D7F1E5 0%, transparent 60%),
+      radial-gradient(52rem 30rem at 92% 4%, #D6EEF3 0%, transparent 62%),
+      radial-gradient(40rem 26rem at 78% 58%, #FFF0D8 0%, transparent 60%),
+      linear-gradient(#F3FAF6, #F7FBF9 70%);
+  }
+  .lp-grain { position: absolute; inset: 0; opacity: .35; background-image: radial-gradient(rgb(11 110 79 / .09) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(#000, transparent 75%); }
+
+  /* ---------- header: floating glass pill ---------- */
+  .lp-header { position: sticky; top: 0; z-index: 50; padding: max(.6rem, env(safe-area-inset-top)) .75rem .6rem; transition: padding .3s var(--ease); }
+  .lp-nav {
+    @apply max-w-6xl mx-auto flex items-center gap-2 sm:gap-3 h-14 pl-3 pr-2 sm:pl-4 rounded-full;
+    background: rgb(255 255 255 / .72); border: 1px solid rgb(255 255 255 / .9);
+    box-shadow: 0 1px 2px rgb(18 24 27 / .04), 0 10px 30px -18px rgb(11 110 79 / .35);
+    backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  }
+  .lp-navlink { @apply hidden lg:inline-flex text-[15px] text-ink/70 hover:text-ink px-2.5 py-1.5 rounded-full transition-colors; }
+  .lp-logo { @apply w-8 h-8 rounded-[10px] bg-brand flex items-center justify-center text-white font-head font-bold shrink-0; box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15); }
+  .lp-menu { @apply lg:hidden fixed inset-x-3 top-[calc(max(.6rem,env(safe-area-inset-top))+4.1rem)] z-50 rounded-3xl bg-white p-2 shadow-xl border border-line; display: none; }
+  .lp-menu.open { display: block; animation: lp-drop .25s var(--ease); }
+  .lp-menu a { @apply block px-4 py-3 rounded-2xl text-base hover:bg-mint-50; }
+
+  /* ---------- type ---------- */
+  /* Accent words in headings: an indigo → violet ink (the app's green stays for buttons and money). */
+  .lp-em { background: linear-gradient(95deg, #4338CA 0%, #6D28D9 55%, #9333EA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-bottom: .06em; }
+  .lp-em-light { background: linear-gradient(95deg, #C7D2FE, #E9D5FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lp-kicker { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.14em] text-indigo-700; }
+  .lp-kicker .num { @apply w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[11px] tracking-normal; }
+  .lp-h2 { @apply text-[2.1rem] leading-[1.04] sm:text-[3.2rem] font-extrabold; letter-spacing: -.02em; }
+  .lp-lead { @apply text-[17px] sm:text-lg text-muted leading-relaxed; }
+  .lp-pill { @apply inline-flex items-center gap-2 rounded-full bg-white/80 border border-white px-1.5 pr-3.5 py-1.5 text-sm font-medium text-ink/80 shadow-sm; backdrop-filter: blur(8px); }
+  .lp-pill .dot { @apply w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center; }
+
+  /* ---------- buttons ---------- */
+  .lp-btn { @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-all duration-200; }
+  .lp-btn-dark { @apply lp-btn bg-ink text-white px-6 py-3.5 text-[15px] hover:-translate-y-0.5; box-shadow: 0 10px 24px -10px rgb(18 24 27 / .55); }
+  .lp-btn-brand { @apply lp-btn bg-ink text-white px-4 py-2 text-sm hover:bg-ink/85; }
+  .lp-btn-light { @apply lp-btn bg-white text-ink px-6 py-3.5 text-[15px] border border-line hover:-translate-y-0.5 hover:border-ink/20; box-shadow: 0 6px 18px -12px rgb(18 24 27 / .35); }
+  .lp-btn-ghost { @apply lp-btn text-ink px-3 py-2 text-sm hover:bg-ink/5; }
+
+  /* ---------- iPhone 17-style frame ----------
+     Sizes use container units (cqw = 1% of the phone's width) so every part scales together.
+     Screen = 402 × 874: a 54-point status bar (drawn here) + a 402 × 820 screenshot. */
+  .lp-phone-wrap { container-type: inline-size; }
+  .lp-phone {
+    position: relative; width: 100%; border-radius: 17.5cqw; padding: 1.25cqw;
+    /* titanium band */
+    background: linear-gradient(140deg, #f3f4f6 0%, #b8bcc3 22%, #eef0f2 46%, #9ea3aa 70%, #e5e7ea 100%);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / .8) inset, 0 -1px 0 0 rgb(0 0 0 / .15) inset,
+      0 60px 90px -40px rgb(30 27 75 / .45), 0 30px 40px -28px rgb(18 24 27 / .45);
+  }
+  .lp-phone > .lp-screen-bezel, .lp-phone::before { content: ''; position: absolute; inset: 1.25cqw; border-radius: 16.3cqw; background: #0b0b0c; }
+  .lp-btn-l, .lp-btn-r { position: absolute; width: .9cqw; background: linear-gradient(90deg, #a7abb2, #e8eaec); border-radius: 1cqw; }
+  .lp-btn-l { left: -.7cqw; top: 22%; height: 7%; box-shadow: 0 11cqw 0 0 #c9ccd1, 0 26cqw 0 0 #c9ccd1; }
+  .lp-btn-r { right: -.7cqw; top: 30%; height: 13%; }
+  .lp-screen {
+    position: relative; overflow: hidden; background: #fff; margin: 2.1cqw;
+    border-radius: 14.4cqw; aspect-ratio: 402 / 874; padding-top: 13.43%;
+  }
+  .lp-screen > img, .lp-screen > video, .lp-screen .layer { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .lp-status { position: absolute; inset: 0 0 auto 0; height: 13.43cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 7.5cqw 0 10.5cqw; padding-top: 1.2cqw; font: 600 4.1cqw/1 -apple-system, 'SF Pro Text', 'DM Sans Variable', system-ui, sans-serif; color: #000; z-index: 2; letter-spacing: -.01em; }
+  .lp-status-r { display: flex; align-items: center; gap: 1.4cqw; }
+  .lp-status .sig { display: flex; align-items: flex-end; gap: .55cqw; height: 3cqw; }
+  .lp-status .sig b { display: block; width: .95cqw; background: #000; border-radius: .3cqw; }
+  .lp-status .sig b:nth-child(1) { height: 35%; } .lp-status .sig b:nth-child(2) { height: 55%; } .lp-status .sig b:nth-child(3) { height: 78%; } .lp-status .sig b:nth-child(4) { height: 100%; }
+  .lp-status .wifi { width: 4.2cqw; height: 3cqw; background: #000; clip-path: polygon(50% 100%, 0 32%, 12% 18%, 30% 8%, 50% 4%, 70% 8%, 88% 18%, 100% 32%); border-radius: 0 0 1cqw 1cqw; }
+  .lp-status .batt { position: relative; width: 6.4cqw; height: 3.1cqw; border: .32cqw solid rgb(0 0 0 / .4); border-radius: 1cqw; }
+  .lp-status .batt::before { content: ''; position: absolute; inset: .35cqw; right: 1.3cqw; background: #000; border-radius: .45cqw; }
+  .lp-status .batt::after { content: ''; position: absolute; right: -1cqw; top: 30%; width: .55cqw; height: 40%; background: rgb(0 0 0 / .4); border-radius: 0 .5cqw .5cqw 0; }
+  .lp-island { position: absolute; top: 2.75cqw; left: 50%; transform: translateX(-50%); width: 31.5cqw; height: 9.2cqw; border-radius: 99px; background: #000; z-index: 3; }
+  .lp-home { position: absolute; bottom: 1.8cqw; left: 50%; transform: translateX(-50%); width: 35cqw; height: 1.25cqw; border-radius: 99px; background: rgb(0 0 0 / .85); z-index: 3; }
+  .lp-phone.dark-ti { background: linear-gradient(140deg, #4b4f55 0%, #1f2124 30%, #3a3d42 55%, #141517 80%, #2d3034 100%); }
+
+  /* ---------- floating cards ---------- */
+  .lp-float {
+    @apply absolute z-10 flex items-center gap-2.5 rounded-2xl bg-white/95 px-3 py-2.5 text-left;
+    border: 1px solid rgb(255 255 255 / .9);
+    box-shadow: 0 18px 40px -18px rgb(11 60 45 / .45), 0 2px 6px rgb(18 24 27 / .06);
+    backdrop-filter: blur(10px); animation: lp-bob 6s ease-in-out infinite;
+  }
+  .lp-float .ic { @apply w-9 h-9 rounded-xl flex items-center justify-center shrink-0; }
+  .lp-float .t1 { @apply text-[11px] text-muted leading-tight; }
+  .lp-float .t2 { @apply text-sm font-semibold leading-tight whitespace-nowrap; }
+  .lp-float.dark { @apply bg-ink text-white border-ink; }
+  .lp-float.dark .t1 { @apply text-white/60; }
+
+  /* ---------- line drawings ---------- */
+  .lp-art { fill: none; stroke: var(--brand); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .lp-art .soft { stroke: rgb(11 110 79 / .45); }
+  .lp-art .fill-mint { fill: #CDEEDD; stroke: none; }
+  .lp-art .fill-sea { fill: #CFEAF0; stroke: none; }
+  .lp-art .fill-saffron { fill: #FFE2B0; stroke: none; }
+  .lp-art .flow { stroke-dasharray: 4 8; animation: lp-flow 1.6s linear infinite; }
+
+  /* ---------- motion (GSAP, src/landing/motion.ts) ----------
+     Hidden only after the script has started (html.lp-motion), so without JavaScript
+     everything is simply visible. */
+  .lp-motion [data-hero], .lp-motion [data-reveal], .lp-motion [data-stagger] > *, .lp-motion .lp-float { visibility: hidden; }
+
+  /* ---------- marquee of everyday spends ---------- */
+  .lp-marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); overflow: hidden; }
+  .lp-marquee-track { display: flex; width: max-content; gap: .75rem; animation: lp-marquee 48s linear infinite; }
+  .lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+  .lp-chip { @apply inline-flex items-center gap-2 rounded-full bg-white border border-line px-3.5 py-2 text-sm whitespace-nowrap shadow-sm; }
+  .lp-chip b { @apply font-mono font-semibold; }
+
+  /* ---------- scroll story (sticky phone) ---------- */
+  .story-screens { position: relative; }
+  .story-screens img { position: absolute; inset: 0; opacity: 0; transform: scale(1.03); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .story-screens img.on { opacity: 1; transform: none; }
+  .story-step { @apply py-10 lg:py-0 lg:min-h-[78vh] flex flex-col justify-center; }
+  .story-step h3 { @apply text-5xl sm:text-6xl font-extrabold transition-colors duration-500; }
+  @media (min-width: 1024px) {
+    .story-step { opacity: .28; transition: opacity .5s ease; }
+    .story-step.on { opacity: 1; }
+  }
+  .story-callout { transition: opacity .4s ease, transform .5s var(--ease); }
+  .story-callout.swap { opacity: 0; transform: translateY(10px); }
+
+  /* ---------- bento cards ---------- */
+  .lp-card { @apply rounded-[28px] bg-white border border-line/80 p-5 sm:p-6; box-shadow: 0 1px 2px rgb(18 24 27 / .03), 0 24px 48px -32px rgb(11 60 45 / .28); }
+  .lp-mini { @apply rounded-2xl bg-mint-50/70 border border-mint-100 p-3.5; }
+  .lp-row { @apply flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 text-sm shadow-sm; }
+
+  /* ---------- feature tabs ---------- */
+  .lp-tabs { @apply inline-flex gap-1 rounded-full bg-white p-1.5 border border-line shadow-sm; }
+  .lp-tab { @apply relative px-3.5 sm:px-5 py-2 rounded-full text-sm font-medium text-muted transition-colors overflow-hidden whitespace-nowrap; }
+  .lp-tab[aria-selected='true'] { @apply text-ink bg-indigo-50; }
+  .lp-tab .bar { position: absolute; left: 18%; right: 18%; bottom: 3px; height: 2px; border-radius: 2px; background: rgb(79 70 229 / .15); overflow: hidden; }
+  .lp-tab .bar i { display: block; height: 100%; width: 0; background: #4F46E5; }
+  .lp-tab[aria-selected='true'] .bar i { animation: lp-progress var(--tab-ms, 7000ms) linear forwards; }
+  .lp-tabs.paused .lp-tab .bar i { animation-play-state: paused; }
+  .lp-panel { display: none; }
+  .lp-panel.on { display: grid; animation: lp-panel .6s var(--ease); }
+  .lp-tilt-l { transform: perspective(1400px) rotateY(14deg) rotateZ(-4deg); }
+  .lp-tilt-r { transform: perspective(1400px) rotateY(-14deg) rotateZ(4deg); }
+  .lp-check { @apply flex items-start gap-3 text-[15px]; }
+  .lp-check .ic { @apply w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0; }
+
+  /* ---------- video ---------- */
+  .lp-video {
+    @apply relative overflow-hidden rounded-[32px] text-white;
+    background: radial-gradient(40rem 26rem at 85% 10%, rgb(129 140 248 / .35), transparent 60%), radial-gradient(36rem 30rem at 5% 100%, rgb(192 132 252 / .22), transparent 60%), linear-gradient(160deg, #1E1B4B 0%, #312E81 55%, #3730A3 100%);
+  }
+  .lp-play { @apply absolute inset-0 m-auto w-20 h-20 rounded-full bg-white/95 text-indigo-700 flex items-center justify-center z-10 transition-transform hover:scale-105; box-shadow: 0 0 0 10px rgb(255 255 255 / .18), 0 20px 40px -10px rgb(0 0 0 / .45); }
+  .lp-play::after { content: ''; position: absolute; inset: -10px; border-radius: 999px; border: 2px solid rgb(255 255 255 / .5); animation: lp-ping 2.2s ease-out infinite; }
+  .lp-chapter { @apply w-full flex items-center gap-3 text-left rounded-2xl px-3.5 py-3 transition-colors hover:bg-white/10; }
+  .lp-chapter .time { @apply font-mono text-xs text-white/60 w-10 shrink-0; }
+  .lp-chapter .prog { @apply absolute left-0 bottom-0 h-[2px] bg-indigo-300 rounded-full; width: 0; }
+  .lp-chapter.on { @apply bg-white/[.12]; }
+  .lp-chapter.on .time { @apply text-indigo-200; }
+
+  /* ---------- feature grid ---------- */
+  .lp-feat { @apply rounded-3xl bg-white border border-line/80 p-4 sm:p-5 transition-all duration-300 hover:-translate-y-1; box-shadow: 0 1px 2px rgb(18 24 27 / .03); }
+  .lp-feat:hover { box-shadow: 0 24px 40px -28px rgb(49 46 129 / .35); border-color: rgb(79 70 229 / .25); }
+  .lp-feat .ic { @apply w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3; }
+  .lp-feat h3 { @apply font-semibold text-[15px] leading-snug; }
+  .lp-feat p { @apply text-sm text-muted mt-1 leading-relaxed; }
+  .lp-tag { @apply inline-block text-[10px] font-semibold uppercase tracking-wide text-indigo-700 bg-indigo-50 rounded-full px-2 py-0.5 ml-1 align-middle; }
+
+  /* ---------- browser frame ---------- */
+  .lp-browser { @apply rounded-2xl sm:rounded-[22px] bg-white border border-line overflow-hidden; box-shadow: 0 50px 90px -40px rgb(11 60 45 / .45); }
+  .lp-browser-bar { @apply flex items-center gap-2 px-3 sm:px-4 h-9 sm:h-11 bg-[#F2F5F4] border-b border-line; }
+  .lp-browser-bar i { @apply w-2.5 h-2.5 rounded-full bg-ink/15; }
+  .lp-url { @apply flex-1 max-w-sm mx-auto h-6 sm:h-7 rounded-lg bg-white text-[11px] sm:text-xs text-muted flex items-center justify-center gap-1.5 border border-line; }
+
+  /* ---------- FAQ ---------- */
+  .lp-faq { @apply rounded-2xl bg-white border border-line/80 px-5 transition-shadow; }
+  .lp-faq[open] { box-shadow: 0 20px 40px -30px rgb(11 60 45 / .35); }
+  .lp-faq summary { @apply py-4 font-semibold cursor-pointer list-none flex items-center justify-between gap-4; }
+  .lp-faq summary::-webkit-details-marker { display: none; }
+  .lp-faq summary::after { content: '+'; @apply text-2xl font-light text-indigo-600 leading-none transition-transform duration-300; }
+  .lp-faq[open] summary::after { transform: rotate(45deg); }
+  .lp-faq p { @apply pb-5 -mt-1 text-muted leading-relaxed; }
+
+  /* ---------- changelog ---------- */
+  .lp-release { @apply relative pl-6 pb-6 border-l-2 border-indigo-100 last:pb-0; }
+  .lp-release::before { content: ''; position: absolute; left: -7px; top: .3rem; width: 12px; height: 12px; border-radius: 999px; background: #fff; border: 2.5px solid #4F46E5; }
+}
+
+@keyframes lp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes lp-flow { to { stroke-dashoffset: -24; } }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+@keyframes lp-progress { to { width: 100%; } }
+@keyframes lp-panel { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes lp-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes lp-ping { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .lp-motion [data-hero], .lp-motion [data-reveal], .lp-motion [data-stagger] > *, .lp-motion .lp-float { visibility: visible; }
+}
+
+/* Where the hero phones end up (GSAP animates them there; this is the no-script fallback). */
+.lp-hero-l { transform: translateX(-78%) rotate(-9deg); }
+.lp-hero-r { transform: translateX(78%) rotate(9deg); }
+
+/* Font classes read the variables above directly, so they can't go out of step with them. */
+.font-head, .lp-logo { font-family: var(--font-head); }
+.font-mono, .lp-chip b, .lp-chapter .time { font-family: var(--font-mono); }

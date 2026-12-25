@@ -49,6 +49,26 @@ This has been tested end-to-end (register → transactions → balances → dash
 
 ---
 
+### Project layout
+
+```
+frontend/
+  index.html            public home page (static HTML, no React) → "/"
+  app.html              the app shell (React) → /dashboard, /login, /transactions, …
+  changelog.json        release notes; the newest entry is shown in the update prompt
+  src/landing/          home page script + styles (landing.css, main.ts)
+  src/app/              the React app: pages/, components/, lib/, store/, types/
+  public/               icons, images (img/v4), robots.txt, sitemap.xml, .htaccess
+  tailwind.config.js          Tailwind for the app
+  tailwind.landing.config.js  Tailwind for the home page
+backend/                PHP API (api/), config, migrations
+tools/deploy.py         build + FTP upload of only the changed files
+```
+
+To ship an update: add an entry at the top of `frontend/changelog.json`
+(`"major": true` for a big release), then run `python tools/deploy.py`. Open copies of the
+app show those notes with a Reload button, and Settings → What's new lists every release.
+
 ## 2. Deploy for free (live hosting)
 
 ### Backend — free PHP + MySQL hosting

@@ -11,7 +11,8 @@ $month = (int)($_GET['month'] ?? date('n'));
 $year = (int)($_GET['year'] ?? date('Y'));
 
 // --- Current balance across all accounts ---
-$stmt = $db->prepare('SELECT COALESCE(SUM(current_balance),0) bal FROM accounts WHERE user_id = ? AND is_archived = 0');
+// People (udhaar) are money you're owed or owe, not money in hand: left out here.
+$stmt = $db->prepare("SELECT COALESCE(SUM(current_balance),0) bal FROM accounts WHERE user_id = ? AND is_archived = 0 AND type <> 'person'");
 $stmt->execute([$userId]);
 $currentBalance = (float) $stmt->fetch()['bal'];
 
@@ -82,7 +83,7 @@ $stmt = $db->prepare("SELECT a.id, a.name, a.type, a.bank_group, a.color, a.curr
                              MAX(t.txn_date) AS last_txn
                       FROM accounts a
                       LEFT JOIN transactions t ON t.account_id = a.id AND t.user_id = a.user_id
-                      WHERE a.user_id = ? AND a.is_archived = 0
+                      WHERE a.user_id = ? AND a.is_archived = 0 AND a.type <> 'person'
                       GROUP BY a.id ORDER BY a.id");
 $stmt->execute([$userId]);
 $accountSummary = array_map(fn($r) => [

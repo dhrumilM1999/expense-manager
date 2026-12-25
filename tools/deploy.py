@@ -182,9 +182,10 @@ def main(argv=None, remote_factory=None):
         return 0
 
     remote = remote_factory() if remote_factory else Remote(connect(cfg), cfg.get('remote_dir', '/htdocs'))
-    # index.html next to last, so visitors never load a page whose new assets aren't there yet;
-    # version.json very last, so the "new update" prompt only appears once everything is in place.
-    order = sorted(changed, key=lambda r: (r == 'version.json', r == 'index.html', r))
+    # The two pages (index.html, app.html) next to last, so visitors never load a page whose new
+    # assets aren't there yet; version.json very last, so the "new update" prompt only appears
+    # once everything is in place.
+    order = sorted(changed, key=lambda r: (r == 'version.json', r in ('index.html', 'app.html'), r))
     for i, rel in enumerate(order, 1):
         remote.upload(UPLOAD_DIR / rel, rel)
         sent[rel] = files[rel]

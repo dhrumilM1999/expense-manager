@@ -2,7 +2,7 @@
   "name": "Hisab Ledger",
   "short_name": "Hisab",
   "description": "Your daily hisab — bank, UPI Lite and cash in one simple ledger.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FAFAF8",
@@ -30,7 +30,7 @@
       "name": "Add expense",
       "short_name": "Spent",
       "description": "Quickly note what you just spent",
-      "url": "/?quickadd=expense",
+      "url": "/dashboard?quickadd=expense",
       "icons": [
         {
           "src": "/icon-192.png",
@@ -41,7 +41,19 @@
     {
       "name": "Add income",
       "short_name": "Received",
-      "url": "/?quickadd=income",
+      "url": "/dashboard?quickadd=income",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Speak an expense",
+      "short_name": "Speak",
+      "description": "Say it like \"chai 20 cash\"",
+      "url": "/dashboard?quickadd=voice",
       "icons": [
         {
           "src": "/icon-192.png",

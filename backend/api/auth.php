@@ -182,6 +182,40 @@ if (methodIs('PUT') && $action === 'password') {
     sendSuccess(['token' => jwtEncode(['uid' => $userId], JWT_TTL_SECONDS), 'message' => 'Password changed.']);
 }
 
+// ---------------------------------------------------------------
+// Delete my Hisab account: the user, every account, entry, bill and receipt.
+// Needs the password and the word DELETE, and cannot be undone.
+// ---------------------------------------------------------------
+if (methodIs('POST') && $action === 'delete_account') {
+    $userId = requireAuth();
+    $body = jsonInput();
+    if (strtoupper(trim((string)($body['confirm'] ?? ''))) !== 'DELETE') sendError('Type DELETE to confirm.', 422);
+    $stmt = $db->prepare('SELECT password_hash FROM users WHERE id = ?');
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify((string)($body['password'] ?? ''), $row['password_hash'])) sendError('Password is wrong.', 422);
+
+    // Receipt files are on disk, not in the database: collect them before the rows go.
+    $files = $db->prepare("SELECT receipt_path FROM transactions WHERE user_id = ? AND receipt_path IS NOT NULL AND receipt_path <> ''");
+    $files->execute([$userId]);
+    $paths = $files->fetchAll(PDO::FETCH_COLUMN);
+
+    $db->beginTransaction();
+    foreach (['transactions', 'bills', 'budgets', 'categories', 'accounts', 'expense_groups', 'refresh_tokens', 'password_resets'] as $table) {
+        try { $db->prepare("DELETE FROM `$table` WHERE user_id = ?")->execute([$userId]); }
+        catch (PDOException $e) { if ($e->getCode() !== '42S02') { $db->rollBack(); throw $e; } } // table not created on this install
+    }
+    $db->prepare('DELETE FROM users WHERE id = ?')->execute([$userId]);
+    $db->commit();
+
+    $root = realpath(__DIR__ . '/../uploads/receipts');
+    foreach ($paths as $p) {
+        $full = realpath(__DIR__ . '/../' . $p);
+        if ($root && $full && strpos($full, $root) === 0 && is_file($full)) @unlink($full);
+    }
+    sendSuccess(['deleted' => true]);
+}
+
 sendError('Unknown auth action', 404);
 
 /** Give every new user a working starter set of groups/categories/accounts. */
